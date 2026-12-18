@@ -53,11 +53,7 @@ function Chat({ chats }) {
     try {
       const res = await apiRequest.post("/messages/" + chat.id, { text });
       setChat((prev) => ({...prev, messages: [...prev.messages, res.data]}))
-      e.target.reset(); 
-      socket.emit("sendMessage", {
-        receiverId: chat.receiver.id,
-        data: res.data,
-      })
+      e.target.reset();
     } catch (err) {
       console.log(err);
       
