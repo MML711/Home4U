@@ -88,16 +88,6 @@ export const addPost = async (req, res) => {
     }
 };
 
-export const updatePost = async (req, res) => {
-    try {
-        
-        res.status(200).json();
-    } catch (err) {
-        console.log(err);
-        res.status(500).json({ message: "Failed to update post!" });
-    }
-};
-
 export const deletePost = async (req, res) => {
     const tokenUserId = req.userId;
 

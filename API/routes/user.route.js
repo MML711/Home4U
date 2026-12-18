@@ -1,6 +1,5 @@
 import express from "express";
 import {
-  deleteUser,
   savePost,
   updateUser,
   profilePosts,
@@ -12,7 +11,6 @@ import { passwordChangeLimit } from "../middleware/rateLimits.js";
 const router = express.Router();
 
 router.put("/:id", verifyToken, passwordChangeLimit, updateUser);
-router.delete("/:id", verifyToken, deleteUser);
 router.post("/save", verifyToken, savePost);
 router.get("/profilePosts", verifyToken, profilePosts);
 router.get("/notification", verifyToken, getNotificationNumber);
