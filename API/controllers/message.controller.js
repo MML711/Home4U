@@ -1,6 +1,7 @@
 import prisma from "../lib/prisma.js";
 import { findMyChat } from "../lib/chats.js";
 import { sendError } from "../lib/http.js";
+import { deliverMessage } from "../lib/liveChat.js";
 import { requireText } from "../lib/validate.js";
 
 export const addMessage = async (req, res) => {
@@ -30,6 +31,10 @@ export const addMessage = async (req, res) => {
         },
       }),
     ]);
+
+    // Live delivery to the other person, if they're online.
+    const receiverId = chat.userIDs.find((id) => id !== tokenUserId);
+    deliverMessage(receiverId, message);
 
     res.status(201).json(message);
   } catch (err) {

@@ -7,6 +7,7 @@ import userRoute from "./routes/user.route.js";
 import postRoute from "./routes/post.route.js";
 import chatRoute from "./routes/chat.route.js";
 import messageRoute from "./routes/message.route.js";
+import { startLiveChat } from "./lib/liveChat.js";
 
 const app = express();
 
@@ -56,6 +57,7 @@ app.use((err, req, res, next) => {
 
 const port = process.env.PORT || 8800;
 
-app.listen(port, () => {
+const server = app.listen(port, () => {
   console.log(`API listening on port ${port}`);
 });
+startLiveChat(server, clientUrl);
