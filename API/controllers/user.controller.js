@@ -92,19 +92,21 @@ export const profilePosts = async (req, res) => {
   try {
     const userPosts = await prisma.post.findMany({
       where: { userId: tokenUserId },
+      orderBy: { createdAt: "desc" },
     });
 
+    // Most recently saved first.
     const saved = await prisma.savedPost.findMany({
       where: { userId: tokenUserId },
       include: { post: true },
+      orderBy: { createdAt: "desc" },
     });
 
     const savedPosts = saved.map((item) => item.post);
 
     res.status(200).json({ userPosts, savedPosts });
   } catch (err) {
-    console.log(err);
-    res.status(500).json({ message: "Failed to get profile post!" });
+    sendError(res, err, "Failed to get profile post!");
   }
 };
 
@@ -126,8 +128,7 @@ export const getNotificationNumber = async (req, res) => {
 
     res.status(200).json({ number });
   } catch (err) {
-    console.log(err);
-    res.status(500).json({ message: "Failed to get profile post!" });
+    sendError(res, err, "Failed to get notifications!");
   }
 };
 

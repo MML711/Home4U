@@ -9,31 +9,30 @@ export const getChats = async (req, res) => {
     const chats = await prisma.chat.findMany({
       where: {
         userIDs: {
-          hasSome: [tokenUserId],
+          has: tokenUserId,
         },
       },
+      orderBy: { createdAt: "desc" },
     });
 
+    // The other person in each chat, all in one query (it was one per chat).
+    const otherId = (chat) => chat.userIDs.find((id) => id !== tokenUserId);
+    const people = await prisma.user.findMany({
+      where: { id: { in: chats.map(otherId).filter(Boolean) } },
+      select: {
+        id: true,
+        username: true,
+        avatar: true,
+      },
+    });
     for (const chat of chats) {
-      const receiverId = chat.userIDs.find((id) => id!== tokenUserId);
-
-      const receiver = await prisma.user.findUnique({
-        where: {
-          id: receiverId,
-        },
-        select: {
-          id: true,
-          username: true,
-          avatar: true,
-        },
-      });
-      chat.receiver = receiver;
+      chat.receiver = people.find((person) => person.id === otherId(chat)) ?? null;
     }
 
-    res.status(200).json(chats);
+    // A chat whose other person no longer exists can't be shown.
+    res.status(200).json(chats.filter((chat) => chat.receiver));
   } catch (err) {
-    console.log(err);
-    res.status(500).json({ message: "Failed to get chats!" });
+    sendError(res, err, "Failed to get chats!");
   }
 };
 
