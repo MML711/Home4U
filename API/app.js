@@ -16,7 +16,19 @@ const app = express();
 const proxyHops = Number(process.env.TRUST_PROXY);
 if (proxyHops > 0) app.set("trust proxy", proxyHops);
 
-app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
+// Only the client's own site may call the API with the sign-in cookie.
+// Without CLIENT_URL no site may (fail closed), and we say so.
+const clientUrl = process.env.CLIENT_URL;
+if (!clientUrl) {
+  console.warn("CLIENT_URL is not set: browsers will refuse every request from the client.");
+}
+app.use(
+  cors({
+    origin: clientUrl || false,
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE"],
+  })
+);
 app.use(express.json());
 app.use(cookieParser());
 
