@@ -1,12 +1,17 @@
 import bcrypt from "bcrypt";
 import prisma from "../lib/prisma.js";
 import { endSession, startSession } from "../lib/session.js";
-import { toPublicUser } from "../lib/users.js";
+import { checkAvailable, toPublicUser } from "../lib/users.js";
+import { sendError } from "../lib/http.js";
+import { checkEmail, checkNewPassword, checkUsername } from "../lib/validate.js";
 
 export const register = async (req, res) => {
-  const { username, email, password } = req.body;
-
   try {
+    const username = checkUsername(req.body.username);
+    const email = checkEmail(req.body.email);
+    const password = checkNewPassword(req.body.password);
+    await checkAvailable({ username, email });
+
     // HASH THE PASSWORD
     const hashedPassword = await bcrypt.hash(password, 10);
 
@@ -21,13 +26,16 @@ export const register = async (req, res) => {
 
     res.status(201).json({ message: "User created successfully" });
   } catch (err) {
-    console.log(err);
-    res.status(500).json({ message: "Failed to create user" });
+    sendError(res, err, "Failed to create user");
   }
 };
 
 export const login = async (req, res) => {
   const { username, password } = req.body;
+
+  if (typeof username !== "string" || !username || typeof password !== "string" || !password) {
+    return res.status(400).json({ message: "Enter your username and password" });
+  }
 
   try {
     // CHECK IF THE USER EXISTS
