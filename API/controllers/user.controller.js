@@ -1,36 +1,55 @@
 import prisma from "../lib/prisma.js";
 import bcrypt from "bcrypt";
-import { publicUserFields } from "../lib/users.js";
+import { checkAvailable, publicUserFields, toPublicUser } from "../lib/users.js";
+import { HttpError, sendError } from "../lib/http.js";
+import { startSession } from "../lib/session.js";
+import { checkEmail, checkImageUrl, checkNewPassword, checkUsername } from "../lib/validate.js";
 
+// Updates only your own username, email, photo and password. Any other field
+// in the request is ignored.
 export const updateUser = async (req, res) => {
   const id = req.params.id;
   const tokenUserId = req.userId;
-  const { password, avatar, ...inputs } = req.body;
+  const { username, email, avatar, password, currentPassword } = req.body;
 
   if (id !== tokenUserId)
     return res.status(403).json({ message: "Not Authorized!" });
 
-  let updatedPassword = null;
-
   try {
+    const data = {};
+    if (username !== undefined) data.username = checkUsername(username);
+    if (email !== undefined) data.email = checkEmail(email);
+    if (avatar) data.avatar = checkImageUrl(avatar, "Photo");
+    await checkAvailable(data, id);
+
+    // A new password needs the current one, and ends every other session
+    // (see lib/session.js); this one gets a fresh token below.
     if (password) {
-      updatedPassword = await bcrypt.hash(password, 10);
+      const newPassword = checkNewPassword(password);
+      const user = await prisma.user.findUnique({
+        where: { id },
+        select: { password: true, tokenVersion: true },
+      });
+      const currentIsRight =
+        typeof currentPassword === "string" &&
+        (await bcrypt.compare(currentPassword, user.password));
+      if (!currentIsRight) {
+        throw new HttpError(400, "Your current password is incorrect");
+      }
+      data.password = await bcrypt.hash(newPassword, 10);
+      data.tokenVersion = (user.tokenVersion ?? 0) + 1;
     }
 
     const updatedUser = await prisma.user.update({
       where: { id },
-      data: {
-        ...inputs,
-        ...(updatedPassword && { password: updatedPassword }),
-        ...(avatar && { avatar }),
-      },
-      select: publicUserFields,
+      data,
+      select: { ...publicUserFields, tokenVersion: true },
     });
 
-    res.status(200).json(updatedUser);
+    if (password) startSession(res, updatedUser);
+    res.status(200).json(toPublicUser(updatedUser));
   } catch (err) {
-    console.log(err);
-    res.status(500).json({ message: "Failed to update users!" });
+    sendError(res, err, "Failed to update users!");
   }
 };
 

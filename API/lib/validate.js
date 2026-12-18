@@ -36,6 +36,21 @@ export function checkEmail(value) {
   return email;
 }
 
+// Image links are shown in <img> tags, so only https links are accepted.
+export function checkImageUrl(value, label) {
+  const url = requireText(value, label, { max: 500 });
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new HttpError(400, `${label} must be a link to an image`);
+  }
+  if (parsed.protocol !== "https:") {
+    throw new HttpError(400, `${label} must be an https link`);
+  }
+  return url;
+}
+
 // bcrypt only reads the first 72 bytes, so longer passwords are refused
 // rather than silently cut.
 export function checkNewPassword(value) {
