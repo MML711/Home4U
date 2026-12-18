@@ -1,7 +1,8 @@
 {
-  "name": "estateui",
+  "name": "home4u-client",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "Home4U web app: browse, search and save property listings, post your own, and chat with owners (React, Vite)",
   "type": "module",
   "scripts": {
     "dev": "vite",
