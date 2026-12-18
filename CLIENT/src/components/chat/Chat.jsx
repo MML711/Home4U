@@ -20,13 +20,18 @@ function Chat({ chats }) {
     messageEndRef.current?.scrollIntoView({behavior: "smooth"});
   }, [chat])
 
+  // Shows a fetched chat; if it was unread, the badge goes down by one.
+  const showChat = (data, receiver) => {
+    if (!data.seenBy.includes(currentUser.id)) {
+      decrease();
+    }
+    setChat({ ...data, receiver });
+  };
+
   const handleOpenChat = async (id, receiver) => {
     try {
       const res = await apiRequest("/chats/" + id);
-      if (!res.data.seenBy.includes(currentUser.id)) {
-        decrease();
-      }
-      setChat({ ...res.data, receiver });
+      showChat(res.data, receiver);
     } catch (err) {
       console.log(err);
     }
@@ -38,7 +43,15 @@ function Chat({ chats }) {
 
   useEffect(() => {
     const target = chats.find((c) => c.id === openChatId);
-    if (target) handleOpenChat(target.id, target.receiver);
+    if (!target) return;
+    let current = true; // ignore the answer if the page has moved on
+    apiRequest("/chats/" + target.id)
+      .then((res) => current && showChat(res.data, target.receiver))
+      .catch((err) => console.log(err));
+    return () => {
+      current = false;
+    };
+    // showChat is new on every render: re-run only for a new request.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openChatId, chats]);
 
