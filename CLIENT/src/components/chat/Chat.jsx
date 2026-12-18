@@ -4,6 +4,7 @@ import { AuthContext } from "../../context/AuthContext";
 import { SocketContext } from "../../context/SocketContext";
 import apiRequest from "../../lib/apiRequest";
 import { format } from "timeago.js";
+import { useLocation } from "react-router-dom";
 import { useNotificationStore } from "../../lib/notificationStore";
 
 function Chat({ chats }) {
@@ -30,6 +31,16 @@ function Chat({ chats }) {
       console.log(err);
     }
   };
+
+  // Open the chat requested by "Send a Message" on a listing page.
+  const location = useLocation();
+  const openChatId = location.state?.openChatId;
+
+  useEffect(() => {
+    const target = chats.find((c) => c.id === openChatId);
+    if (target) handleOpenChat(target.id, target.receiver);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openChatId, chats]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

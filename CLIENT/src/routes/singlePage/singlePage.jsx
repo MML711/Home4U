@@ -29,6 +29,20 @@ function SinglePage() {
     }
   };
 
+  const handleSendMessage = async () => {
+    if (!currentUser) return navigate("/login");
+
+    try {
+      // Starts a chat with the post's owner, or returns the existing one.
+      const res = await apiRequest.post("/chats", { receiverId: post.userId });
+      navigate("/profile", { state: { openChatId: res.data.id } });
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  const isOwnPost = currentUser?.id === post.userId;
+
   return (
     <div className="singlePage">
       <div className="details">
@@ -141,10 +155,12 @@ function SinglePage() {
             <Map items={[post]} />
           </div>
           <div className="buttons">
-            <button>
-              <img src="/chat.png" alt="" />
-              Send a Message
-            </button>
+            {!isOwnPost && (
+              <button onClick={handleSendMessage}>
+                <img src="/chat.png" alt="" />
+                Send a Message
+              </button>
+            )}
             <button onClick={handleSave} style={{backgroundColor: saved ? "#fece51" : "white"}}>
               <img src="/save.png" alt="" />
               {saved ? "Place Saved" : "Save the Place"}
