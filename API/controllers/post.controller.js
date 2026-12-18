@@ -1,6 +1,7 @@
 import prisma from "../lib/prisma.js";
 import { checkId, HttpError, sendError } from "../lib/http.js";
 import { userIdFromToken } from "../lib/session.js";
+import { checkListing } from "../lib/listing.js";
 
 export const getPosts = async (req, res) => {
     const query = req.query;
@@ -61,26 +62,22 @@ export const getPost = async (req, res) => {
 };
 
 export const addPost = async (req, res) => {
-    const body = req.body;
     const tokenUserId = req.userId;
 
-    console.log(body);
-    
-
     try {
+        const { post, detail } = checkListing(req.body);
         const newPost = await prisma.post.create({
             data: {
-                ...body.postData,
+                ...post,
                 userId: tokenUserId,
                 postDetail: {
-                    create: body.postDetail,
+                    create: detail,
                 }
             }
         });
-        res.status(200).json(newPost);
+        res.status(201).json(newPost);
     } catch (err) {
-        console.log(err);
-        res.status(500).json({ message: "Failed to create post!" });
+        sendError(res, err, "Failed to create post!");
     }
 };
 
