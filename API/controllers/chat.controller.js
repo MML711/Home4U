@@ -75,11 +75,28 @@ export const getChat = async (req, res) => {
 
 export const addChat = async (req, res) => {
   const tokenUserId = req.userId;
+  const receiverId = req.body.receiverId;
+
+  if (!receiverId || receiverId === tokenUserId) {
+    return res.status(400).json({ message: "Invalid receiver!" });
+  }
 
   try {
+    // Reuse the existing conversation between these two users, if any.
+    const existingChat = await prisma.chat.findFirst({
+      where: {
+        userIDs: {
+          hasEvery: [tokenUserId, receiverId],
+        },
+      },
+    });
+    if (existingChat) return res.status(200).json(existingChat);
+
     const newChat = await prisma.chat.create({
       data: {
-        userIDs: [tokenUserId, req.body.receiverId],
+        userIDs: [tokenUserId, receiverId],
+        // The creator has nothing unread in a chat they just started.
+        seenBy: [tokenUserId],
       },
     });
     res.status(200).json(newChat);
