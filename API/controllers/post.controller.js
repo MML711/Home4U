@@ -110,10 +110,15 @@ export const deletePost = async (req, res) => {
         if (!post) throw new HttpError(404, "Listing not found");
         if (post.userId !== tokenUserId) return res.status(403).json({ message: "Not Authorized!" });
 
-        await prisma.post.delete({
-            where: {id},
-        })
-        
+        // Prisma refuses to delete a listing that still has details, so the
+        // details and everyone's saves of it go first, in one transaction:
+        // all or nothing.
+        await prisma.$transaction([
+            prisma.savedPost.deleteMany({ where: { postId: id } }),
+            prisma.postDetail.deleteMany({ where: { postId: id } }),
+            prisma.post.delete({ where: { id } }),
+        ]);
+
         res.status(200).json({message: "Post deleted!"});
     } catch (err) {
         sendError(res, err, "Failed to delete post!");
