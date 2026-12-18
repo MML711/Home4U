@@ -1,43 +1,38 @@
 import prisma from "../lib/prisma.js";
+import { findMyChat } from "../lib/chats.js";
+import { sendError } from "../lib/http.js";
+import { requireText } from "../lib/validate.js";
 
 export const addMessage = async (req, res) => {
   const tokenUserId = req.userId;
-  const chatId = req.params.chatId;
-  const text = req.body.text;
 
   try {
-    const chat = await prisma.chat.findUnique({
-      where: {
-        id: chatId,
-        userIDs: {
-          hasSome: [tokenUserId],
+    const text = requireText(req.body.text, "Message", { max: 2000 });
+    const chat = await findMyChat(req.params.chatId, tokenUserId);
+
+    // The message and the chat's preview are saved together: all or nothing.
+    // Only the sender has read it now, so the other person sees it as unread.
+    const [message] = await prisma.$transaction([
+      prisma.message.create({
+        data: {
+          text,
+          chatId: chat.id,
+          userId: tokenUserId,
         },
-      },
-    });
+      }),
+      prisma.chat.update({
+        where: {
+          id: chat.id,
+        },
+        data: {
+          seenBy: { set: [tokenUserId] },
+          lastMessage: text,
+        },
+      }),
+    ]);
 
-    if (!chat) return res.status(404).json({ message: "Chat not found!" });
-
-    const message = await prisma.message.create({
-      data: {
-        text,
-        chatId,
-        userId: tokenUserId,
-      },
-    });
-
-    await prisma.chat.update({
-      where: {
-        id: chatId,
-      },
-      data: {
-        seenBy: [tokenUserId],
-        lastMessage: text,
-      },
-    });
-
-    res.status(200).json(message);
+    res.status(201).json(message);
   } catch (err) {
-    console.log(err);
-    res.status(500).json({ message: "Failed to add message!" });
+    sendError(res, err, "Failed to add message!");
   }
 };
