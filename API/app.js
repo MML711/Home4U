@@ -10,6 +10,12 @@ import messageRoute from "./routes/message.route.js";
 
 const app = express();
 
+// Behind a host's proxy, every request seems to come from the proxy, so the
+// sign-in limits would lump all visitors together. TRUST_PROXY=1 makes
+// Express read the visitor's address from the first proxy.
+const proxyHops = Number(process.env.TRUST_PROXY);
+if (proxyHops > 0) app.set("trust proxy", proxyHops);
+
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
