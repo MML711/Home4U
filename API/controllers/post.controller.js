@@ -1,33 +1,40 @@
 import prisma from "../lib/prisma.js";
 import { checkId, HttpError, sendError } from "../lib/http.js";
 import { userIdFromToken } from "../lib/session.js";
-import { checkListing } from "../lib/listing.js";
+import { checkListing, LISTING_TYPES, PROPERTY_TYPES } from "../lib/listing.js";
+import { optionalInt, requireOneOf } from "../lib/validate.js";
 
+// A filter that's empty or "any" means no filter.
+const given = (value) => value !== undefined && value !== "" && value !== "any";
+
+// Search. Every filter is optional; a value no listing can have is a 400.
 export const getPosts = async (req, res) => {
     const query = req.query;
 
-    console.log("Get posts");
-
     try {
+        const city = typeof query.city === "string" ? query.city.trim() : "";
+        const minPrice = optionalInt(query.minPrice, "Min price", { min: 0, max: 100000000 });
+        // 0 is what the home page's search sends when no maximum was typed.
+        const maxPrice = optionalInt(query.maxPrice, "Max price", { min: 0, max: 100000000 }) || null;
+        const bedroom = optionalInt(query.bedroom, "Bedrooms", { min: 0, max: 50 });
+
         const posts = await prisma.post.findMany({
             where: {
-                city: query.city || undefined,
-                type: query.type != "any" ? query.type : undefined,
-                property: query.property || undefined,
-                bedroom: parseInt(query.bedroom) || undefined,
+                city: city ? { equals: city, mode: "insensitive" } : undefined,
+                type: given(query.type) ? requireOneOf(query.type, "Type", LISTING_TYPES) : undefined,
+                property: given(query.property) ? requireOneOf(query.property, "Property", PROPERTY_TYPES) : undefined,
+                bedroom: bedroom !== null ? { gte: bedroom } : undefined,
                 price: {
-                    gte: parseInt(query.minPrice) || undefined,
-                    lte: parseInt(query.maxPrice) || undefined,
+                    gte: minPrice ?? undefined,
+                    lte: maxPrice ?? undefined,
                 },
             },
+            orderBy: { createdAt: "desc" },
         });
-
-        console.log(posts);
 
         res.status(200).json(posts);
     } catch (err) {
-        console.log(err);
-        res.status(500).json({ message: "Failed to get posts!" });
+        sendError(res, err, "Failed to get posts!");
     }
 };
 
