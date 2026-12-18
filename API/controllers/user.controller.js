@@ -1,7 +1,7 @@
 import prisma from "../lib/prisma.js";
 import bcrypt from "bcrypt";
 import { checkAvailable, publicUserFields, toPublicUser } from "../lib/users.js";
-import { HttpError, sendError } from "../lib/http.js";
+import { checkId, HttpError, sendError } from "../lib/http.js";
 import { startSession } from "../lib/session.js";
 import { checkEmail, checkImageUrl, checkNewPassword, checkUsername } from "../lib/validate.js";
 
@@ -70,10 +70,13 @@ export const deleteUser = async (req, res) => {
 };
 
 export const savePost = async (req, res) => {
-  const postId = req.body.postId;
   const tokenUserId = req.userId;
 
   try {
+    const postId = checkId(req.body.postId, "listing id");
+    const post = await prisma.post.findUnique({ where: { id: postId }, select: { id: true } });
+    if (!post) throw new HttpError(404, "Listing not found");
+
     const savedPost = await prisma.savedPost.findUnique({
       where: {
         userId_postId: {
@@ -96,8 +99,7 @@ export const savePost = async (req, res) => {
       res.status(200).json({ message: "Post saved" });
     }
   } catch (err) {
-    console.log(err);
-    res.status(500).json({ message: "Failed to save or unsave post!" });
+    sendError(res, err, "Failed to save or unsave post!");
   }
 };
 

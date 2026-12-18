@@ -1,5 +1,6 @@
-import jwt from "jsonwebtoken";
 import prisma from "../lib/prisma.js";
+import { checkId, HttpError, sendError } from "../lib/http.js";
+import { userIdFromToken } from "../lib/session.js";
 
 export const getPosts = async (req, res) => {
     const query = req.query;
@@ -30,9 +31,8 @@ export const getPosts = async (req, res) => {
 };
 
 export const getPost = async (req, res) => {
-    const id = req.params.id;
-
     try {
+        const id = checkId(req.params.id, "listing id");
         const post = await prisma.post.findUnique({
             where: {id},
             include: {
@@ -44,34 +44,19 @@ export const getPost = async (req, res) => {
                     }
                 }
             }
-        }); 
+        });
+        if (!post) throw new HttpError(404, "Listing not found");
 
-        let token = req.cookies?.token;
+        // Anyone may view a listing. A signed-in visitor also learns whether
+        // they saved it; a missing or old token just means "not saved".
+        const userId = await userIdFromToken(req.cookies?.token);
+        const saved = userId && await prisma.savedPost.findUnique({
+            where: { userId_postId: { userId, postId: id } },
+        });
 
-        if (token) {
-            jwt.verify(token, process.env.JWT_SECRET_KEY, async (err, payload) => {
-                if (!err) {
-                    const saved = await prisma.savedPost.findUnique({
-                        where: {
-                            userId_postId: {
-                                postId: id,
-                                userId: payload.id,
-                            },
-                        },
-                    });
-                    return res.status(200).json({...post, isSaved: saved ? true : false});  // Ensure you return after sending the response
-                }
-                // Handle the error case for JWT verification (optional)
-                return res.status(200).json({...post, isSaved: false});  // Default response if token verification fails
-            });
-        } else {
-            // If there is no token, send the response immediately
-            return res.status(200).json({...post, isSaved: false});
-        }
-
+        res.status(200).json({ ...post, isSaved: Boolean(saved) });
     } catch (err) {
-        console.log(err);
-        res.status(500).json({ message: "Failed to get post!" });
+        sendError(res, err, "Failed to get post!");
     }
 };
 
@@ -110,14 +95,15 @@ export const updatePost = async (req, res) => {
 };
 
 export const deletePost = async (req, res) => {
-    const id = req.params.id;
     const tokenUserId = req.userId;
 
     try {
+        const id = checkId(req.params.id, "listing id");
         const post = await prisma.post.findUnique({
             where: {id}
         });
 
+        if (!post) throw new HttpError(404, "Listing not found");
         if (post.userId !== tokenUserId) return res.status(403).json({ message: "Not Authorized!" });
 
         await prisma.post.delete({
@@ -126,7 +112,6 @@ export const deletePost = async (req, res) => {
         
         res.status(200).json({message: "Post deleted!"});
     } catch (err) {
-        console.log(err);
-        res.status(500).json({ message: "Failed to delete post!" });
+        sendError(res, err, "Failed to delete post!");
     }
 };
