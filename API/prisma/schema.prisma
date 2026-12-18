@@ -71,16 +71,19 @@ model SavedPost {
 }
 
 model User {
-  id        String      @id @default(auto()) @map("_id") @db.ObjectId
-  email     String      @unique
-  username  String      @unique
-  password  String
-  avatar    String?
-  createdAt DateTime    @default(now())
-  post      Post[]
-  savedPost SavedPost[]
-  chats     Chat[]      @relation(fields: [chatIDs], references: [id])
-  chatIDs   String[]    @db.ObjectId
+  id           String      @id @default(auto()) @map("_id") @db.ObjectId
+  email        String      @unique
+  username     String      @unique
+  password     String
+  avatar       String?
+  // Bumped when the password changes, which ends every older session.
+  // Optional so existing accounts need no migration: missing means 0.
+  tokenVersion Int?
+  createdAt    DateTime    @default(now())
+  post         Post[]
+  savedPost    SavedPost[]
+  chats        Chat[]      @relation(fields: [chatIDs], references: [id])
+  chatIDs      String[]    @db.ObjectId
 }
 
 model Chat {

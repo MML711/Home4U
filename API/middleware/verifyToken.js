@@ -1,14 +1,20 @@
-import jwt from "jsonwebtoken";
+import { endSession, userIdFromToken } from "../lib/session.js";
 
-export const verifyToken = (req, res, next) => {
-  const token = req.cookies.token;
+// Lets a request through only for a signed-in user whose session is still
+// valid (see userIdFromToken), and puts their id on req.userId.
+export const verifyToken = async (req, res, next) => {
+  try {
+    const userId = await userIdFromToken(req.cookies.token);
 
-  if (!token) return res.status(401).json({ message: "Not Authenticated!" });
+    if (!userId) {
+      endSession(res);
+      return res.status(401).json({ message: "Please sign in to continue" });
+    }
 
-  jwt.verify(token, process.env.JWT_SECRET_KEY, async (err, payload) => {
-    if (err) return res.status(403).json({ message: "Token is not valid!" });
-    req.userId = payload.id;
-
+    req.userId = userId;
     next();
-  });
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ message: "Could not check your session" });
+  }
 };
