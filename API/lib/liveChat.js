@@ -48,6 +48,14 @@ export function startLiveChat(httpServer, clientUrl) {
   });
 }
 
+// After a password change: drops the user's live connections without a
+// goodbye, so browsers reconnect by themselves. Tabs that have the new
+// sign-in cookie get back in; the sessions the change ended are refused.
+export function endLiveSessions(userId) {
+  const ids = io?.sockets.adapter.rooms.get(roomFor(userId)) ?? [];
+  for (const id of [...ids]) io.sockets.sockets.get(id)?.conn.close();
+}
+
 // Sends a saved message to the receiver's open tabs, if they have any.
 export function deliverMessage(receiverId, message) {
   io?.to(roomFor(receiverId)).emit("getMessage", message);

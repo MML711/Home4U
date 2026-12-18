@@ -3,6 +3,7 @@ import bcrypt from "bcrypt";
 import { checkAvailable, publicUserFields, toPublicUser } from "../lib/users.js";
 import { checkId, HttpError, sendError } from "../lib/http.js";
 import { startSession } from "../lib/session.js";
+import { endLiveSessions } from "../lib/liveChat.js";
 import { checkEmail, checkImageUrl, checkNewPassword, checkUsername } from "../lib/validate.js";
 
 // Updates only your own username, email, photo and password. Any other field
@@ -22,8 +23,9 @@ export const updateUser = async (req, res) => {
     if (avatar) data.avatar = checkImageUrl(avatar, "Photo");
     await checkAvailable(data, id);
 
-    // A new password needs the current one, and ends every other session
-    // (see lib/session.js); this one gets a fresh token below.
+    // A new password needs the current one, and ends every other session,
+    // live chat included (see lib/session.js and lib/liveChat.js); this one
+    // gets a fresh token below.
     if (password) {
       const newPassword = checkNewPassword(password);
       const user = await prisma.user.findUnique({
@@ -48,6 +50,7 @@ export const updateUser = async (req, res) => {
 
     if (password) startSession(res, updatedUser);
     res.status(200).json(toPublicUser(updatedUser));
+    if (password) endLiveSessions(id);
   } catch (err) {
     sendError(res, err, "Failed to update users!");
   }
