@@ -1,4 +1,6 @@
 import prisma from "../lib/prisma.js";
+import { findMyChat, markRead } from "../lib/chats.js";
+import { checkId, HttpError, sendError } from "../lib/http.js";
 
 export const getChats = async (req, res) => {
   const tokenUserId = req.userId;
@@ -35,41 +37,23 @@ export const getChats = async (req, res) => {
   }
 };
 
+// Opening a chat marks it as read. Nothing is written unless you're in it.
 export const getChat = async (req, res) => {
   const tokenUserId = req.userId;
 
   try {
-    const chat = await prisma.chat.findUnique({
-      where: {
-        id: req.params.id,
-        userIDs: {
-          hasSome: [tokenUserId],
-        },
-      },
-      include: {
-        messages: {
-          orderBy: {
-            createdAt: "asc",
-          },
+    const chat = await findMyChat(req.params.id, tokenUserId, {
+      messages: {
+        orderBy: {
+          createdAt: "asc",
         },
       },
     });
-
-    await prisma.chat.update({
-      where: {
-        id: req.params.id,
-      },
-      data: {
-        seenBy: {
-          push: [tokenUserId],
-        },
-      },
-    });
+    await markRead(chat, tokenUserId);
 
     res.status(200).json(chat);
   } catch (err) {
-    console.log(err);
-    res.status(500).json({ message: "Failed to get chat!" });
+    sendError(res, err, "Failed to get chat!");
   }
 };
 
@@ -77,11 +61,14 @@ export const addChat = async (req, res) => {
   const tokenUserId = req.userId;
   const receiverId = req.body.receiverId;
 
-  if (!receiverId || receiverId === tokenUserId) {
-    return res.status(400).json({ message: "Invalid receiver!" });
-  }
-
   try {
+    checkId(receiverId, "receiver");
+    if (receiverId === tokenUserId) {
+      throw new HttpError(400, "You can't start a chat with yourself");
+    }
+    const receiver = await prisma.user.findUnique({ where: { id: receiverId }, select: { id: true } });
+    if (!receiver) throw new HttpError(404, "User not found");
+
     // Reuse the existing conversation between these two users, if any.
     const existingChat = await prisma.chat.findFirst({
       where: {
@@ -101,31 +88,19 @@ export const addChat = async (req, res) => {
     });
     res.status(200).json(newChat);
   } catch (err) {
-    console.log(err);
-    res.status(500).json({ message: "Failed to add chat!" });
+    sendError(res, err, "Failed to add chat!");
   }
 };
 
+// Called when a message arrives in the chat you have open.
 export const readChat = async (req, res) => {
-    const tokenUserId = req.userId;
-  
-    try {
-    const chat = await prisma.chat.update({
-        where: {
-          id: req.params.id,
-          userIDs: {
-            hasSome: [tokenUserId]
-          }
-        },
-        data: {
-          seenBy: {
-            set: [tokenUserId],
-          },
-        },
-      });
-    res.status(200).json(chat);
+  const tokenUserId = req.userId;
+
+  try {
+    const chat = await findMyChat(req.params.id, tokenUserId);
+    await markRead(chat, tokenUserId);
+    res.status(200).json({ message: "Chat marked as read" });
   } catch (err) {
-    console.log(err);
-    res.status(500).json({ message: "Failed to read chat!" });
+    sendError(res, err, "Failed to read chat!");
   }
 };
