@@ -1,27 +1,6 @@
 import prisma from "../lib/prisma.js";
 import bcrypt from "bcrypt";
-
-export const getUsers = async (req, res) => {
-  try {
-    const users = await prisma.user.findMany();
-    res.status(200).json(users);
-  } catch (err) {
-    console.log(err);
-    res.status(500).json({ message: "Failed to get users!" });
-  }
-};
-
-export const getUser = async (req, res) => {
-  const id = req.params.id;
-
-  try {
-    const user = await prisma.user.findUnique({ where: { id } });
-    res.status(200).json(user);
-  } catch (err) {
-    console.log(err);
-    res.status(500).json({ message: "Failed to get user!" });
-  }
-};
+import { publicUserFields } from "../lib/users.js";
 
 export const updateUser = async (req, res) => {
   const id = req.params.id;
@@ -45,6 +24,7 @@ export const updateUser = async (req, res) => {
         ...(updatedPassword && { password: updatedPassword }),
         ...(avatar && { avatar }),
       },
+      select: publicUserFields,
     });
 
     res.status(200).json(updatedUser);

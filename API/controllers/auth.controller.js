@@ -1,26 +1,23 @@
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import prisma from "../lib/prisma.js";
+import { toPublicUser } from "../lib/users.js";
 
 export const register = async (req, res) => {
   const { username, email, password } = req.body;
-
-  console.log("here");
 
   try {
     // HASH THE PASSWORD
     const hashedPassword = await bcrypt.hash(password, 10);
 
     // CREATE A NEW USER AND SAVE TO DB
-    const newUser = await prisma.user.create({
+    await prisma.user.create({
       data: {
         username,
         email,
         password: hashedPassword,
       },
     });
-
-    console.log(newUser);
 
     res.status(201).json({ message: "User created successfully" });
   } catch (err) {
@@ -51,13 +48,11 @@ export const login = async (req, res) => {
       isAdmin: false,
     }, process.env.JWT_SECRET_KEY, {expiresIn: age})
 
-    const {password: userPassword, ...userInfo} = user;
-
     res.cookie("token", token, {
       httpOnly: true,
       // secure: true,
       maxAge: age,
-    }).status(200).json(userInfo);
+    }).status(200).json(toPublicUser(user));
 
   } catch (err) {
     console.log(err);
