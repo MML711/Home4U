@@ -38,9 +38,20 @@ app.use("/api/posts", postRoute);
 app.use("/api/chats", chatRoute);
 app.use("/api/messages", messageRoute);
 
+// No route matched.
 app.use((req, res) => {
-  console.log("hiiii");
-  res.send("Good morning");
+  res.status(404).json({ message: "Not found" });
+});
+
+// Errors Express raises itself, e.g. a request body that isn't valid JSON.
+// (Express needs all four parameters to treat this as an error handler.)
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  if (err.type === "entity.parse.failed") {
+    return res.status(400).json({ message: "The request body isn't valid JSON" });
+  }
+  console.log(err);
+  res.status(500).json({ message: "Something went wrong" });
 });
 
 const port = process.env.PORT || 8800;
