@@ -25,6 +25,8 @@ app.use((req, res) => {
   res.send("Good morning");
 });
 
-app.listen(8800, () => {
-  console.log("Server is running!");
+const port = process.env.PORT || 8800;
+
+app.listen(port, () => {
+  console.log(`API listening on port ${port}`);
 });
