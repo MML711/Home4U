@@ -2,13 +2,14 @@ import "./chat.scss";
 import { useContext, useEffect, useRef, useState } from "react";
 import { AuthContext } from "../../context/AuthContext";
 import { SocketContext } from "../../context/SocketContext";
-import apiRequest from "../../lib/apiRequest";
+import apiRequest, { errorMessage } from "../../lib/apiRequest";
 import { format } from "timeago.js";
 import { useLocation } from "react-router-dom";
 import { useNotificationStore } from "../../lib/notificationStore";
 
 function Chat({ chats }) {
   const [chat, setChat] = useState(null);
+  const [error, setError] = useState("");
   const { currentUser } = useContext(AuthContext);
   const { socket } = useContext(SocketContext);
 
@@ -29,11 +30,12 @@ function Chat({ chats }) {
   };
 
   const handleOpenChat = async (id, receiver) => {
+    setError("");
     try {
       const res = await apiRequest("/chats/" + id);
       showChat(res.data, receiver);
     } catch (err) {
-      console.log(err);
+      setError(errorMessage(err, "Couldn't open this conversation. Please try again."));
     }
   };
 
@@ -47,7 +49,7 @@ function Chat({ chats }) {
     let current = true; // ignore the answer if the page has moved on
     apiRequest("/chats/" + target.id)
       .then((res) => current && showChat(res.data, target.receiver))
-      .catch((err) => console.log(err));
+      .catch((err) => current && setError(errorMessage(err, "Couldn't open this conversation. Please try again.")));
     return () => {
       current = false;
     };
@@ -61,15 +63,16 @@ function Chat({ chats }) {
     const formData = new FormData(e.target);
     const text = formData.get("text");
 
-    if (!text) return;
+    if (!text.trim()) return;
 
+    setError("");
     try {
       const res = await apiRequest.post("/messages/" + chat.id, { text });
       setChat((prev) => ({...prev, messages: [...prev.messages, res.data]}))
       e.target.reset();
     } catch (err) {
-      console.log(err);
-      
+      // The text stays in the box, so it can be sent again.
+      setError(errorMessage(err, "Couldn't send your message. Please try again."));
     }
   }
 
@@ -100,6 +103,7 @@ function Chat({ chats }) {
     <div className="chat">
       <div className="messages">
         <h1>Messages</h1>
+        {error && !chat && <p className="error" role="alert">{error}</p>}
         {chats.map((c) => (
           <div
             className="message"
@@ -148,6 +152,7 @@ function Chat({ chats }) {
             ))}
             <div ref={messageEndRef}></div>
           </div>
+          {error && <p className="error" role="alert">{error}</p>}
           <form onSubmit={handleSubmit} className="bottom">
             <textarea name="text"></textarea>
             <button>Send</button>

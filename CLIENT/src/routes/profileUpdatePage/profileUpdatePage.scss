@@ -16,10 +16,11 @@
             .item {
                 display: flex;
                 flex-direction: column;
-                gap: 20px;
+                gap: 6px;
 
                 label {
-
+                    font-size: 14px;
+                    font-weight: bold;
                 }
 
                 input {
@@ -37,6 +38,10 @@
                 color: white;
                 font-weight: bold;
                 cursor: pointer;
+            }
+
+            .error {
+                color: #c62828;
             }
         }
     }

@@ -1,7 +1,7 @@
 import "./profileUpdatePage.scss";
 import { useContext, useState } from "react";
 import { AuthContext } from "../../context/AuthContext";
-import apiRequest from "../../lib/apiRequest";
+import apiRequest, { errorMessage } from "../../lib/apiRequest";
 import { useNavigate } from "react-router-dom";
 import UploadWidget from "../../components/uploadWidget/UploadWidget";
 
@@ -14,6 +14,7 @@ function ProfileUpdatePage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
 
     const formData = new FormData(e.target);
 
@@ -32,8 +33,7 @@ function ProfileUpdatePage() {
       navigate("/profile");
 
     } catch (err) {
-      console.log(err);
-      setError(err.response?.data?.message ?? "Couldn't update your profile");
+      setError(errorMessage(err, "Couldn't update your profile. Please try again."));
     }
   };
 
@@ -81,7 +81,7 @@ function ProfileUpdatePage() {
             />
           </div>
           <button>Update</button>
-          {error && <span>{error}</span>}
+          {error && <p className="error" role="alert">{error}</p>}
         </form>
       </div>
       <div className="sideContainer">
