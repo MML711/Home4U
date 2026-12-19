@@ -8,10 +8,12 @@ import { optionalInt, requireOneOf } from "../lib/validate.js";
 const given = (value) => value !== undefined && value !== "" && value !== "any";
 
 // Search. Every filter is optional; a value no listing can have is a 400.
+// limit (1-50) returns only the newest matches, e.g. for the home page.
 export const getPosts = async (req, res) => {
     const query = req.query;
 
     try {
+        const limit = optionalInt(query.limit, "Limit", { min: 1, max: 50 });
         const city = typeof query.city === "string" ? query.city.trim() : "";
         const minPrice = optionalInt(query.minPrice, "Min price", { min: 0, max: 100000000 });
         // 0 is what the home page's search sends when no maximum was typed.
@@ -30,11 +32,30 @@ export const getPosts = async (req, res) => {
                 },
             },
             orderBy: { createdAt: "desc" },
+            take: limit ?? undefined,
         });
 
         res.status(200).json(posts);
     } catch (err) {
         sendError(res, err, "Failed to get posts!");
+    }
+};
+
+// Counts for the home page: listings, the cities they're in, and how many
+// are for rent.
+export const getSummary = async (req, res) => {
+    try {
+        const [homes, forRent, cities] = await Promise.all([
+            prisma.post.count(),
+            prisma.post.count({ where: { type: "rent" } }),
+            prisma.post.findMany({ distinct: ["city"], select: { city: true } }),
+        ]);
+        // "New York" and "new york " are the same city.
+        const cityCount = new Set(cities.map(({ city }) => city.trim().toLowerCase())).size;
+
+        res.status(200).json({ homes, cities: cityCount, forRent });
+    } catch (err) {
+        sendError(res, err, "Failed to get the summary!");
     }
 };
 
