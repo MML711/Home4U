@@ -8,6 +8,7 @@
     "start": "node app.js",
     "dev": "node --watch app.js",
     "db:setup": "prisma db push --skip-generate",
+    "db:seed": "node prisma/seed.js",
     "postinstall": "prisma generate"
   },
   "engines": {
