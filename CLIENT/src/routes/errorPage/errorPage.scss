@@ -1,0 +1,40 @@
+.errorPage {
+  max-width: 560px;
+  padding-top: 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  h1 {
+    font-size: 40px;
+  }
+
+  p {
+    font-size: 18px;
+    line-height: 1.5;
+    color: #555;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px;
+
+    a,
+    button {
+      font: inherit;
+      padding: 12px 20px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      background-color: white;
+      cursor: pointer;
+    }
+
+    .primary {
+      font-weight: bold;
+      background-color: #fece51;
+      border-color: #fece51;
+    }
+  }
+}
