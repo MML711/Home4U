@@ -1,61 +1,60 @@
 import "./searchBar.scss"
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { listUrl } from "../../lib/search";
 
-const types = ["buy", "rent"];
+const types = [
+  { value: "buy", label: "Buy" },
+  { value: "rent", label: "Rent" },
+];
 
 function SearchBar() {
-  const [query, setQuery] = useState({
-    type: "any",
-    location: "",
-    minPrice: 0,
-    maxPrice: 0,
-  });
+  // "" = both. Pressing the chosen type again clears it.
+  const [type, setType] = useState("");
+  const navigate = useNavigate();
 
-  const switchType = (val) => {
-    setQuery((prev) => ({ ...prev, type: val }));
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const fields = Object.fromEntries(new FormData(e.target));
+    navigate(listUrl({ type, ...fields }));
   };
-
-  const handleChange = (e) => {
-    setQuery((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-  }
 
   return (
     <div className="searchBar">
-      <div className="type">
-        {types.map((type) => (
+      <div className="type" role="group" aria-label="Buy or rent">
+        {types.map(({ value, label }) => (
           <button
-            key={type}
-            onClick={() => switchType(type)}
-            className={query.type === type ? "active" : ""}
+            key={value}
+            type="button"
+            aria-pressed={type === value}
+            onClick={() => setType((prev) => (prev === value ? "" : value))}
+            className={type === value ? "active" : ""}
           >
-            {type}
+            {label}
           </button>
         ))}
       </div>
-      <form action="">
-        <input type="text" name="city" placeholder="City" onChange={handleChange} />
+      <form onSubmit={handleSubmit}>
+        <input type="text" name="city" placeholder="City" aria-label="City" />
         <input
           type="number"
           name="minPrice"
           min={0}
-          max={10000000}
+          max={100000000}
           placeholder="Min Price"
-          onChange={handleChange}
+          aria-label="Minimum price"
         />
         <input
           type="number"
           name="maxPrice"
           min={0}
-          max={10000000}
+          max={100000000}
           placeholder="Max Price"
-          onChange={handleChange}
+          aria-label="Maximum price"
         />
-        <Link to={`/list?type=${query.type}&city=${query.location}&minPrice=${query.minPrice}&maxPrice=${query.maxPrice}`}>
-          <button>
-            <img src="/search.png" alt="" />
-          </button>
-        </Link>
+        <button type="submit" aria-label="Search">
+          <img src="/search.png" alt="" />
+        </button>
       </form>
     </div>
   );

@@ -2,17 +2,18 @@ import "./listPage.scss";
 import Filter from "../../components/filter/Filter";
 import Card from "../../components/card/Card";
 import Map from "../../components/map/Map";
-import { Await, useLoaderData } from "react-router-dom";
+import { Await, useLoaderData, useLocation } from "react-router-dom";
 import { Suspense } from "react";
 
 function ListPage() {
   const data = useLoaderData();
+  const { search } = useLocation();
 
   return (
     <div className="listPage">
       <div className="listContainer">
         <div className="wrapper">
-          <Filter />
+          <Filter key={search} />
           <Suspense fallback={<p>Loading...</p>}>
             <Await
               resolve={data.postResponse}

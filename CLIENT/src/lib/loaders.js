@@ -17,8 +17,8 @@ export const singlePageLoader = async ({ params }) => {
 };
 
 export const listPageLoader = async ({ request }) => {
-  const query = request.url.split("?")[1];
-  const postPromise = apiRequest("/posts?" + query);
+  const { search } = new URL(request.url);
+  const postPromise = apiRequest("/posts" + search);
   return {
     postResponse: postPromise,
   };
