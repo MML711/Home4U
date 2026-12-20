@@ -1,0 +1,16 @@
+// Not Cloudinary's own button style: its blue is too light for white text.
+.uploadButton {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 5px;
+  background-color: #0069d9;
+  color: white;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+
+  &:disabled {
+    background-color: #8aa9c9;
+    cursor: not-allowed;
+  }
+}

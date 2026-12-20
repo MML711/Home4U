@@ -110,22 +110,24 @@ function Chat({ chats }) {
           </p>
         )}
         {error && !chat && <p className="error" role="alert">{error}</p>}
-        {chats.map((c) => (
-          <div
-            className="message"
-            key={c.id}
-            style={{
-              backgroundColor: c.seenBy.includes(currentUser.id) || chat?.id === c.id
-                ? "white"
-                : "#fecd514e",
-            }}
-            onClick={() => handleOpenChat(c.id, c.receiver)}
-          >
-            <img src={c.receiver.avatar || "/noavatar.jpg"} alt="" />
-            <span>{c.receiver.username}</span>
-            <p>{c.lastMessage}</p>
-          </div>
-        ))}
+        {chats.map((c) => {
+          const unread = !c.seenBy.includes(currentUser.id) && chat?.id !== c.id;
+          return (
+            <button
+              type="button"
+              className="message"
+              key={c.id}
+              style={{ backgroundColor: unread ? "#fecd514e" : "white" }}
+              aria-current={chat?.id === c.id ? "true" : undefined}
+              onClick={() => handleOpenChat(c.id, c.receiver)}
+            >
+              <img src={c.receiver.avatar || "/noavatar.jpg"} alt="" />
+              <span>{c.receiver.username}</span>
+              {unread && <span className="visuallyHidden">(unread)</span>}
+              <p>{c.lastMessage}</p>
+            </button>
+          );
+        })}
       </div>
       {chat && (
         <div className="chatBox">
@@ -134,11 +136,16 @@ function Chat({ chats }) {
               <img src={chat.receiver.avatar || "/noavatar.jpg"} alt="" />
               {chat.receiver.username}
             </div>
-            <span className="close" onClick={() => setChat(null)}>
-              X
-            </span>
+            <button type="button" className="close" onClick={() => setChat(null)} aria-label="Close conversation">
+              ×
+            </button>
           </div>
-          <div className="center">
+          <div
+            className="center"
+            role="log"
+            aria-label={`Conversation with ${chat.receiver.username}`}
+            tabIndex={0}
+          >
             {chat.messages.map((message) => (
               <div
                 className="chatMessage"
@@ -160,7 +167,17 @@ function Chat({ chats }) {
           </div>
           {error && <p className="error" role="alert">{error}</p>}
           <form onSubmit={handleSubmit} className="bottom">
-            <textarea name="text"></textarea>
+            <textarea
+              name="text"
+              aria-label="Your message"
+              placeholder="Write a message. Enter sends, Shift+Enter starts a new line."
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  e.currentTarget.form.requestSubmit();
+                }
+              }}
+            ></textarea>
             <button>Send</button>
           </form>
         </div>

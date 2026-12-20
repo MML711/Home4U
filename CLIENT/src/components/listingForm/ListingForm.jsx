@@ -1,5 +1,5 @@
 import "./listingForm.scss";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
 import UploadWidget from "../uploadWidget/UploadWidget";
@@ -21,6 +21,17 @@ function ListingForm({ title, submitLabel, listing, onSubmit }) {
   const [images, setImages] = useState(listing?.images ?? []);
   const [error, setError] = useState("");
   const [isSending, setIsSending] = useState(false);
+
+  // Quill's editor and its "Normal" style picker have no names for screen
+  // readers; give them some.
+  const quillRef = useRef(null);
+  useEffect(() => {
+    const quill = quillRef.current?.getEditor();
+    if (!quill) return;
+    quill.root.setAttribute("aria-labelledby", "desc-label");
+    const toolbar = quill.getModule("toolbar")?.container;
+    toolbar?.querySelectorAll(".ql-picker-label").forEach((el) => el.setAttribute("aria-label", "Text style"));
+  }, []);
 
   const addImage = (url) =>
     setImages((prev) => (prev.length < MAX_PHOTOS ? [...prev, url] : prev));
@@ -89,7 +100,7 @@ function ListingForm({ title, submitLabel, listing, onSubmit }) {
           </div>
           <div className="item description" role="group" aria-labelledby="desc-label">
             <span className="label" id="desc-label">Description</span>
-            <ReactQuill theme="snow" onChange={setDesc} value={desc} />
+            <ReactQuill ref={quillRef} theme="snow" onChange={setDesc} value={desc} />
           </div>
           <div className="item">
             <label htmlFor="city">City</label>

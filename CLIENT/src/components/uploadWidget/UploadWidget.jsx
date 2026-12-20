@@ -1,3 +1,4 @@
+import "./uploadWidget.scss";
 import { useEffect, useRef, useState } from "react";
 
 // A button that opens Cloudinary's upload widget and calls onUpload with
@@ -45,7 +46,7 @@ function UploadWidget({ config, onUpload, label = "Upload photos", disabled = fa
   return (
     <button
       type="button"
-      className="cloudinary-button"
+      className="uploadButton"
       onClick={openWidget}
       disabled={!loaded || disabled}
     >

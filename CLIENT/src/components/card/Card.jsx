@@ -8,7 +8,8 @@ function Card({item}) {
 
     return (
         <div className="card">
-            <Link to={`/${item.id}`} className="imageContainer">
+            {/* The title links to the listing too; this one is for the mouse. */}
+            <Link to={`/${item.id}`} className="imageContainer" aria-hidden="true" tabIndex={-1}>
                 <img src={item.images[0]} alt="" />
             </Link>
         <div className="textContainer">

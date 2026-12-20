@@ -36,7 +36,7 @@ function Listing({ post }) {
     <div className="singlePage">
       <div className="details">
         <div className="wrapper">
-          <Slider images={post.images} />
+          <Slider images={post.images} title={post.title} />
           <div className="info">
             <div className="top">
               <div className="post">
