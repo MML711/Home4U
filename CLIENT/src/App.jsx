@@ -9,7 +9,7 @@ import SinglePage from "./routes/singlePage/singlePage";
 import NewPostPage from "./routes/newPostPage/newPostPage";
 import ErrorPage, { NotFound } from "./routes/errorPage/ErrorPage";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import { listPageLoader, profilePageLoader, singlePageLoader } from "./lib/loaders";
+import { homePageLoader, listPageLoader, profilePageLoader, singlePageLoader } from "./lib/loaders";
 
 // Created once, outside the component, as React Router recommends.
 const router = createBrowserRouter([
@@ -22,7 +22,7 @@ const router = createBrowserRouter([
         // A page that fails shows its error below the navigation bar.
         errorElement: <ErrorPage />,
         children: [
-          { index: true, element: <HomePage /> },
+          { index: true, loader: homePageLoader, element: <HomePage /> },
           { path: "list", loader: listPageLoader, element: <ListPage /> },
           { path: ":id", loader: singlePageLoader, element: <SinglePage /> },
           { path: "login", element: <Login /> },

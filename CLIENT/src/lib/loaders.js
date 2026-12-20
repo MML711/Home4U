@@ -1,6 +1,13 @@
 import { data } from "react-router-dom";
 import apiRequest from "./apiRequest";
 
+// The home page's numbers and newest listings; the page shows without them
+// while they load.
+export const homePageLoader = () => ({
+  summary: apiRequest("/posts/summary"),
+  latest: apiRequest("/posts?limit=4"),
+});
+
 export const singlePageLoader = async ({ params }) => {
   try {
     const res = await apiRequest("/posts/" + params.id);
