@@ -7,6 +7,8 @@ import userRoute from "./routes/user.route.js";
 import postRoute from "./routes/post.route.js";
 import chatRoute from "./routes/chat.route.js";
 import messageRoute from "./routes/message.route.js";
+import uploadRoute from "./routes/upload.route.js";
+import { uploadsConfigured } from "./lib/cloudinary.js";
 import { startLiveChat } from "./lib/liveChat.js";
 
 const app = express();
@@ -30,6 +32,10 @@ app.use(
     methods: ["GET", "POST", "PUT", "DELETE"],
   })
 );
+
+if (!uploadsConfigured()) {
+  console.warn("Cloudinary is not set up (CLOUDINARY_* in .env): photo uploads are turned off.");
+}
 app.use(express.json());
 app.use(cookieParser());
 
@@ -38,6 +44,7 @@ app.use("/api/users", userRoute);
 app.use("/api/posts", postRoute);
 app.use("/api/chats", chatRoute);
 app.use("/api/messages", messageRoute);
+app.use("/api/uploads", uploadRoute);
 
 // No route matched.
 app.use((req, res) => {
