@@ -6,7 +6,7 @@ import DOMPurify from "dompurify";
 import { useContext, useState } from "react";
 import { AuthContext } from "../../context/AuthContext";
 import apiRequest, { errorMessage } from "../../lib/apiRequest";
-import { distance, plural } from "../../lib/format";
+import { distance, formatPrice, plural, TYPE_LABELS } from "../../lib/format";
 
 const UTILITIES = {
   owner: "Owner is responsible",
@@ -80,7 +80,10 @@ function SinglePage() {
                   <img src="/pin.png" alt="" />
                   <span>{post.address}</span>
                 </div>
-                <div className="price">$ {post.price}</div>
+                <div className="priceRow">
+                  <div className="price">{formatPrice(post.price, post.type)}</div>
+                  <span className={`tag ${post.type}`}>{TYPE_LABELS[post.type]}</span>
+                </div>
               </div>
               <div className="user">
                 <img src={post.user.avatar || "/noavatar.jpg"} alt="" />

@@ -9,6 +9,27 @@ a {
     color: inherit;
 }
 
+// "For sale" / "For rent" next to a price.
+.tag {
+    font-size: 12px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 4px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+
+    &.buy {
+        background-color: #e3f1ef;
+        color: #00695c;
+    }
+
+    &.rent {
+        background-color: #fdf1d3;
+        color: #7a5600;
+    }
+}
+
 body {
     font-family: "Lato", sans-serif;
     overflow: hidden;

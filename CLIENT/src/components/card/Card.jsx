@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import "./card.scss";
+import { formatPrice, plural, TYPE_LABELS } from "../../lib/format";
 
 function Card({item}) {
     return (
@@ -15,16 +16,19 @@ function Card({item}) {
                 <img src="/pin.png" alt="" />
                 <span>{item.address}</span>
             </p>
-            <p className="price">$ {item.price}</p>
+            <div className="priceRow">
+                <p className="price">{formatPrice(item.price, item.type)}</p>
+                <span className={`tag ${item.type}`}>{TYPE_LABELS[item.type]}</span>
+            </div>
             <div className="bottom">
                 <div className="features">
                     <div className="feature">
                         <img src="/bed.png" alt="" />
-                        <span>{item.bedroom} bedroom</span>
+                        <span>{plural(item.bedroom, "bedroom")}</span>
                     </div>
                     <div className="feature">
                         <img src="/bath.png" alt="" />
-                        <span>{item.bathroom} bathroom</span>
+                        <span>{plural(item.bathroom, "bathroom")}</span>
                     </div>
                 </div>
                 <div className="icons">
