@@ -4,7 +4,6 @@ import { AuthContext } from "../../context/AuthContext";
 import apiRequest, { errorMessage } from "../../lib/apiRequest";
 import { useNavigate } from "react-router-dom";
 import UploadWidget from "../../components/uploadWidget/UploadWidget";
-import { CLOUDINARY } from "../../lib/config";
 
 function ProfileUpdatePage() {
   const [error, setError] = useState("");
@@ -93,7 +92,7 @@ function ProfileUpdatePage() {
           className="avatar"
         />
         <UploadWidget
-          config={{ ...CLOUDINARY, multiple: false, maxImageFileSize: 2000000, folder: "avatars" }}
+          options={{ multiple: false, maxImageFileSize: 2000000, folder: "avatars" }}
           onUpload={setAvatar}
           label="Upload a photo"
         />

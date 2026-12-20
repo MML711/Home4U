@@ -1,11 +1,16 @@
 import "./uploadWidget.scss";
 import { useEffect, useRef, useState } from "react";
+import apiRequest, { errorMessage } from "../../lib/apiRequest";
 
 // A button that opens Cloudinary's upload widget and calls onUpload with
-// the link of each uploaded photo.
-function UploadWidget({ config, onUpload, label = "Upload photos", disabled = false }) {
+// the link of each uploaded photo. The Cloudinary account comes from the
+// API, which also signs each upload, so only signed-in users can upload.
+// options: the widget's own settings (folder, multiple, ...).
+function UploadWidget({ options, onUpload, label = "Upload photos", disabled = false }) {
   // Cloudinary's widget script is loaded once per page, on first use.
   const [loaded, setLoaded] = useState(() => Boolean(window.cloudinary));
+  const [account, setAccount] = useState(null);
+  const [error, setError] = useState("");
   const widgetRef = useRef(null);
   // The widget keeps the callback it was created with; this one is current.
   const onUploadRef = useRef(onUpload);
@@ -29,29 +34,61 @@ function UploadWidget({ config, onUpload, label = "Upload photos", disabled = fa
     return () => script.removeEventListener("load", onLoad);
   }, [loaded]);
 
+  useEffect(() => {
+    let current = true;
+    apiRequest.get("/uploads/config").then(
+      (res) => current && setAccount(res.data),
+      (err) => current && setError(errorMessage(err, "Photo uploads aren't available right now."))
+    );
+    return () => {
+      current = false;
+    };
+  }, []);
+
   // The widget is created on the first click and reused after that.
   useEffect(() => () => widgetRef.current?.destroy?.(), []);
 
+  // The widget asks for a signature before each upload; the API checks
+  // what it's asked to sign and signs it.
+  const sign = (callback, paramsToSign) => {
+    apiRequest.post("/uploads/signature", { paramsToSign }).then(
+      (res) => callback(res.data.signature),
+      (err) => {
+        widgetRef.current?.close();
+        setError(errorMessage(err, "Couldn't upload the photo. Please try again."));
+      }
+    );
+  };
+
   const openWidget = () => {
+    setError("");
     if (!widgetRef.current) {
-      widgetRef.current = window.cloudinary.createUploadWidget(config, (error, result) => {
-        if (!error && result?.event === "success") {
-          onUploadRef.current(result.info.secure_url);
+      const { cloudName, apiKey, uploadPreset } = account;
+      widgetRef.current = window.cloudinary.createUploadWidget(
+        { ...options, cloudName, apiKey, uploadPreset, uploadSignature: sign },
+        (err, result) => {
+          if (!err && result?.event === "success") {
+            onUploadRef.current(result.info.secure_url);
+          }
         }
-      });
+      );
     }
     widgetRef.current.open();
   };
 
+  const settled = loaded && (account || error);
   return (
-    <button
-      type="button"
-      className="uploadButton"
-      onClick={openWidget}
-      disabled={!loaded || disabled}
-    >
-      {loaded ? label : "Loading..."}
-    </button>
+    <div className="uploadWidget">
+      <button
+        type="button"
+        className="uploadButton"
+        onClick={openWidget}
+        disabled={!loaded || !account || disabled}
+      >
+        {settled ? label : "Loading..."}
+      </button>
+      {error && <p className="error" role="alert">{error}</p>}
+    </div>
   );
 }
 

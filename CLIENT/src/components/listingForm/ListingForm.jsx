@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
 import UploadWidget from "../uploadWidget/UploadWidget";
-import { CLOUDINARY } from "../../lib/config";
 import { errorMessage } from "../../lib/apiRequest";
 import { metresToMiles, milesToMetres } from "../../lib/format";
 
@@ -211,7 +210,7 @@ function ListingForm({ title, submitLabel, listing, onSubmit }) {
           ))}
         </div>
         <UploadWidget
-          config={{ ...CLOUDINARY, multiple: true, maxFiles: MAX_PHOTOS, folder: "posts" }}
+          options={{ multiple: true, maxFiles: MAX_PHOTOS, folder: "posts" }}
           onUpload={addImage}
           disabled={images.length >= MAX_PHOTOS}
         />
