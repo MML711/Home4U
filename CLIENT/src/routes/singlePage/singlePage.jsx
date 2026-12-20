@@ -1,9 +1,24 @@
 import "./singlePage.scss";
 import Slider from "../../components/slider/Slider";
 import Map from "../../components/map/Map";
+import Price from "../../components/price/Price";
 import { useLoaderData } from "react-router-dom";
 import DOMPurify from "dompurify";
-import { distance, formatPrice, plural, TYPE_LABELS } from "../../lib/format";
+import {
+  Bath,
+  BedDouble,
+  Bookmark,
+  Bus,
+  GraduationCap,
+  MapPin,
+  MessageSquare,
+  PawPrint,
+  Plug,
+  Ruler,
+  Utensils,
+  Wallet,
+} from "lucide-react";
+import { distance, plural, TYPE_LABELS } from "../../lib/format";
 import { useListingActions } from "../../lib/useListingActions";
 
 const UTILITIES = {
@@ -13,6 +28,7 @@ const UTILITIES = {
 };
 const PETS = { allowed: "Pets allowed", "not-allowed": "No pets" };
 const NOT_GIVEN = "Not specified";
+const given = (value) => value !== null && value !== undefined;
 
 // Going from one listing to another keeps this page mounted; the key
 // starts each listing afresh (its saved state, any error).
@@ -21,131 +37,139 @@ function SinglePage() {
   return <Listing key={post.id} post={post} />;
 }
 
+// A label and its value, with an icon.
+function Feature({ Icon, label, value }) {
+  return (
+    <li className="feature">
+      <span className="icon">
+        <Icon size={20} />
+      </span>
+      <div className="featureText">
+        <span>{label}</span>
+        <p>{value}</p>
+      </div>
+    </li>
+  );
+}
+
+// The photos and title across the top; below them the details, and beside
+// them the price, the owner and the buttons, which stay in view.
 function Listing({ post }) {
   const detail = post.postDetail;
   const { saved, isSaving, error, isOwn, toggleSave, messageOwner } = useListingActions(post);
 
-  const nearby = [
-    { icon: "/school.png", label: "School", metres: detail.school },
-    { icon: "/bus.png", label: "Bus stop", metres: detail.bus },
-    { icon: "/restaurant.png", label: "Restaurant", metres: detail.restaurant },
+  const general = [
+    { Icon: Plug, label: "Utilities", value: UTILITIES[detail.utilities] ?? NOT_GIVEN },
+    { Icon: PawPrint, label: "Pet policy", value: PETS[detail.pet] ?? NOT_GIVEN },
+    { Icon: Wallet, label: "Income policy", value: detail.income || NOT_GIVEN },
   ];
-  const hasNearby = nearby.some((place) => place.metres !== null && place.metres !== undefined);
+  const nearby = [
+    { Icon: GraduationCap, label: "School", metres: detail.school },
+    { Icon: Bus, label: "Bus stop", metres: detail.bus },
+    { Icon: Utensils, label: "Restaurant", metres: detail.restaurant },
+  ];
+  const hasNearby = nearby.some((place) => given(place.metres));
 
   return (
     <div className="singlePage">
-      <div className="details">
-        <div className="wrapper">
-          <Slider images={post.images} title={post.title} />
-          <div className="info">
-            <div className="top">
-              <div className="post">
-                <h1>{post.title}</h1>
-                <div className="address">
-                  <img src="/pin.png" alt="" />
-                  <span>{post.address}</span>
-                </div>
-                <div className="priceRow">
-                  <div className="price">{formatPrice(post.price, post.type)}</div>
-                  <span className={`tag ${post.type}`}>{TYPE_LABELS[post.type]}</span>
-                </div>
-              </div>
-              <div className="user">
-                <img src={post.user.avatar || "/noavatar.jpg"} alt="" />
-                <span>{post.user.username}</span>
-              </div>
-            </div>
+      <div className="post">
+        <h1>{post.title}</h1>
+        <p className="address">
+          <MapPin size={16} />
+          <span>
+            {post.address}, {post.city}
+          </span>
+        </p>
+      </div>
+      <Slider images={post.images} title={post.title} />
+      <div className="columns">
+        <div className="details">
+          <ul className="sizes">
+            <li className="size">
+              <BedDouble size={20} />
+              {plural(post.bedroom, "bedroom")}
+            </li>
+            <li className="size">
+              <Bath size={20} />
+              {plural(post.bathroom, "bathroom")}
+            </li>
+            {given(detail.size) && (
+              <li className="size">
+                <Ruler size={20} />
+                {detail.size.toLocaleString("en-US")} sqft
+              </li>
+            )}
+          </ul>
+          <section aria-labelledby="about-title">
+            <h2 id="about-title">About this home</h2>
             <div
-              className="bottom"
+              className="description"
               dangerouslySetInnerHTML={{
                 __html: DOMPurify.sanitize(detail.desc),
               }}
             ></div>
-          </div>
-        </div>
-      </div>
-      <div className="features">
-        <div className="wrapper">
-          <p className="title">General</p>
-          <div className="listVertical">
-            <div className="feature">
-              <img src="/utility.png" alt="" />
-              <div className="featureText">
-                <span>Utilities</span>
-                <p>{UTILITIES[detail.utilities] ?? NOT_GIVEN}</p>
-              </div>
-            </div>
-            <div className="feature">
-              <img src="/pet.png" alt="" />
-              <div className="featureText">
-                <span>Pet Policy</span>
-                <p>{PETS[detail.pet] ?? NOT_GIVEN}</p>
-              </div>
-            </div>
-            <div className="feature">
-              <img src="/fee.png" alt="" />
-              <div className="featureText">
-                <span>Income Policy</span>
-                <p>{detail.income || NOT_GIVEN}</p>
-              </div>
-            </div>
-          </div>
-          <p className="title">Sizes</p>
-          <div className="sizes">
-            {detail.size !== null && detail.size !== undefined && (
-              <div className="size">
-                <img src="/size.png" alt="" />
-                <span>{detail.size} sqft</span>
-              </div>
-            )}
-            <div className="size">
-              <img src="/bed.png" alt="" />
-              <span>{plural(post.bedroom, "bedroom")}</span>
-            </div>
-            <div className="size">
-              <img src="/bath.png" alt="" />
-              <span>{plural(post.bathroom, "bathroom")}</span>
-            </div>
-          </div>
+          </section>
+          <section className="features" aria-labelledby="general-title">
+            <h2 id="general-title">General</h2>
+            <ul className="listVertical">
+              {general.map((item) => (
+                <Feature key={item.label} {...item} />
+              ))}
+            </ul>
+          </section>
           {hasNearby && (
-            <>
-              <p className="title">Nearby Places</p>
-              <div className="listHorizontal">
-                {nearby.map((place) => (
-                  <div className="feature" key={place.label}>
-                    <img src={place.icon} alt="" />
-                    <div className="featureText">
-                      <span>{place.label}</span>
-                      <p>{place.metres !== null && place.metres !== undefined ? `${distance(place.metres)} away` : NOT_GIVEN}</p>
-                    </div>
-                  </div>
+            <section className="nearby" aria-labelledby="nearby-title">
+              <h2 id="nearby-title">Nearby places</h2>
+              <ul className="listHorizontal">
+                {nearby.map(({ Icon, label, metres }) => (
+                  <Feature
+                    key={label}
+                    Icon={Icon}
+                    label={label}
+                    value={given(metres) ? `${distance(metres)} away` : NOT_GIVEN}
+                  />
                 ))}
-              </div>
-            </>
+              </ul>
+            </section>
           )}
-          <p className="title">Location</p>
-          <div className="mapContainer">
-            <Map items={[post]} />
+          <section aria-labelledby="location-title">
+            <h2 id="location-title">Location</h2>
+            <div className="mapContainer">
+              <Map items={[post]} />
+            </div>
+          </section>
+        </div>
+        <aside className="summary" aria-label="Price and owner">
+          <div className="priceRow">
+            <Price price={post.price} type={post.type} />
+            <span className={`tag ${post.type}`}>{TYPE_LABELS[post.type]}</span>
+          </div>
+          <div className="user">
+            <img src={post.user.avatar || "/noavatar.jpg"} alt="" />
+            <div>
+              <span className="label">Listed by</span>
+              <span className="name">{post.user.username}</span>
+            </div>
           </div>
           <div className="buttons">
             {!isOwn && (
-              <button onClick={messageOwner}>
-                <img src="/chat.png" alt="" />
-                Send a Message
+              <button className="message" onClick={messageOwner}>
+                <MessageSquare size={18} />
+                Send a message
               </button>
             )}
             <button
+              className={saved ? "save saved" : "save"}
               onClick={toggleSave}
               disabled={isSaving}
               aria-pressed={saved}
-              style={{backgroundColor: saved ? "#fece51" : "white"}}
             >
-              <img src="/save.png" alt="" />
-              {saved ? "Place Saved" : "Save the Place"}
+              <Bookmark size={18} fill={saved ? "currentColor" : "none"} />
+              {saved ? "Saved" : "Save this home"}
             </button>
           </div>
           {error && <p className="error" role="alert">{error}</p>}
-        </div>
+        </aside>
       </div>
     </div>
   );
