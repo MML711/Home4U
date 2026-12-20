@@ -26,9 +26,12 @@ const dollars = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 0,
 });
 
+// "$2,650".
+export const formatAmount = (price) => dollars.format(price);
+
 // "$925,000" for sale, "$2,650 / month" for rent.
 export function formatPrice(price, type) {
-  const amount = dollars.format(price);
+  const amount = formatAmount(price);
   return type === "rent" ? `${amount} / month` : amount;
 }
 

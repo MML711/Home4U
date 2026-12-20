@@ -1,7 +1,42 @@
 .map {
     width: 100%;
     height: 100%;
-    border-radius: 20px;
+    border-radius: var(--radius);
     // Keeps the map's own layers and controls below the header.
     isolation: isolate;
+    background-color: var(--track);
+
+    // Leaflet's own font and corners, in the app's.
+    &.leaflet-container {
+        font: inherit;
+    }
+
+    .leaflet-popup-content-wrapper {
+        border-radius: 14px;
+        box-shadow: var(--shadow-float);
+    }
+
+    .leaflet-popup-content {
+        margin: 10px;
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    .leaflet-popup-content a {
+        color: var(--ink);
+    }
+
+    .leaflet-control-zoom {
+        border: none;
+        border-radius: var(--radius-sm);
+        overflow: hidden;
+        box-shadow: var(--shadow-card);
+
+        a {
+            width: 36px;
+            height: 36px;
+            line-height: 36px;
+            color: var(--ink);
+        }
+    }
 }

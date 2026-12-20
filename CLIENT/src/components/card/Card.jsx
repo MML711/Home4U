@@ -1,70 +1,66 @@
-import { Link } from "react-router-dom";
 import "./card.scss";
-import { formatPrice, plural, TYPE_LABELS } from "../../lib/format";
+import { Link } from "react-router-dom";
+import { Bookmark, MapPin, MessageSquare } from "lucide-react";
+import Price from "../price/Price";
+import { plural, TYPE_LABELS } from "../../lib/format";
 import { useListingActions } from "../../lib/useListingActions";
 
-function Card({item}) {
-    const { saved, isSaving, error, isOwn, toggleSave, messageOwner } = useListingActions(item);
+// A listing as a card: its photo, price, title and address, with Save and
+// Message on other people's listings. Anywhere on the card opens the
+// listing. headingLevel: 2 on the list page, 3 under a section's heading.
+function Card({ item, headingLevel = 2 }) {
+  const { saved, isSaving, error, isOwn, toggleSave, messageOwner } = useListingActions(item);
+  const Title = `h${headingLevel}`;
 
-    return (
-        <div className="card">
-            {/* The title links to the listing too; this one is for the mouse. */}
-            <Link to={`/${item.id}`} className="imageContainer" aria-hidden="true" tabIndex={-1}>
-                <img src={item.images[0]} alt="" />
-            </Link>
-        <div className="textContainer">
-            <h2 className="title">
-            <Link to={`/${item.id}`}>{item.title}</Link>
-            </h2>
-            <p className="address">
-                <img src="/pin.png" alt="" />
-                <span>{item.address}</span>
-            </p>
-            <div className="priceRow">
-                <p className="price">{formatPrice(item.price, item.type)}</p>
-                <span className={`tag ${item.type}`}>{TYPE_LABELS[item.type]}</span>
-            </div>
-            <div className="bottom">
-                <div className="features">
-                    <div className="feature">
-                        <img src="/bed.png" alt="" />
-                        <span>{plural(item.bedroom, "bedroom")}</span>
-                    </div>
-                    <div className="feature">
-                        <img src="/bath.png" alt="" />
-                        <span>{plural(item.bathroom, "bathroom")}</span>
-                    </div>
-                </div>
-                {/* Your own listings can't be saved or messaged about. */}
-                {!isOwn && (
-                    <div className="icons">
-                        <button
-                            type="button"
-                            className={saved ? "icon saved" : "icon"}
-                            onClick={toggleSave}
-                            disabled={isSaving}
-                            aria-pressed={saved}
-                            aria-label={`Save ${item.title}`}
-                            title={saved ? "Saved" : "Save"}
-                        >
-                            <img src="/save.png" alt="" />
-                        </button>
-                        <button
-                            type="button"
-                            className="icon"
-                            onClick={messageOwner}
-                            aria-label={`Message the owner of ${item.title}`}
-                            title="Message the owner"
-                        >
-                            <img src="/chat.png" alt="" />
-                        </button>
-                    </div>
-                )}
-            </div>
-            {error && <p className="error" role="alert">{error}</p>}
+  return (
+    <article className="card">
+      <div className="imageContainer">
+        <img src={item.images[0]} alt="" loading="lazy" />
+        <span className={`tag ${item.type}`}>{TYPE_LABELS[item.type]}</span>
+        {/* Your own listings can't be saved or messaged about. */}
+        {!isOwn && (
+          <button
+            type="button"
+            className={saved ? "save saved" : "save"}
+            onClick={toggleSave}
+            disabled={isSaving}
+            aria-pressed={saved}
+            aria-label={`Save ${item.title}`}
+            title={saved ? "Saved" : "Save"}
+          >
+            <Bookmark size={18} fill={saved ? "currentColor" : "none"} />
+          </button>
+        )}
+      </div>
+      <div className="textContainer">
+        <Price price={item.price} type={item.type} />
+        <Title className="title">
+          <Link to={`/${item.id}`}>{item.title}</Link>
+        </Title>
+        <p className="address">
+          <MapPin size={14} />
+          <span>{item.address}</span>
+        </p>
+        <div className="bottom">
+          <p className="features">
+            {plural(item.bedroom, "bed")} · {plural(item.bathroom, "bath")}
+          </p>
+          {!isOwn && (
+            <button
+              type="button"
+              className="message"
+              onClick={messageOwner}
+              aria-label={`Message the owner of ${item.title}`}
+            >
+              <MessageSquare size={16} />
+              Message
+            </button>
+          )}
         </div>
-        </div>
-    )
+        {error && <p className="error" role="alert">{error}</p>}
+      </div>
+    </article>
+  );
 }
 
 export default Card;

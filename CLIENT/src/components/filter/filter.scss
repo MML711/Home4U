@@ -1,77 +1,62 @@
 @use "../../responsive.scss" as *;
+@use "../../theme.scss" as *;
 
 .filter {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-
     form {
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 12px;
+        padding: 16px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background-color: white;
     }
 
     .item {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
+        @include field;
+        flex: 1 1 96px;
+        min-width: 0;
 
         label {
             font-size: 12px;
-            color: #333;
         }
 
-        input, select {
-            width: 100px;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            font-size: 14px;
-            background-color: white;
+        input {
+            @include input;
+            height: 44px;
+        }
+
+        select {
+            @include select;
+            height: 44px;
         }
     }
 
     .top {
-        input {
-            width: 100%;
-        }
+        display: flex;
     }
 
     .bottom {
         display: flex;
-        justify-content: space-between;
-        gap: 20px;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 12px;
+
+        button {
+            @include button-primary;
+            flex: none;
+            min-height: 44px;
+            padding: 0 18px;
+        }
 
         // Phones: two fields a row, then the button across.
         @include sm {
-            flex-wrap: wrap;
-            gap: 10px;
-
             .item {
-                width: calc(50% - 5px);
-
-                input, select {
-                    width: 100%;
-                }
+                flex-basis: calc(50% - 6px);
             }
 
-        }
-
-        button {
-            width: 100px;
-            padding: 10px;
-            border: none;
-            cursor: pointer;
-            background-color: #fece51;
-
-            // After the width above, so it wins on phones.
-            @include sm {
-                width: 100%;
-            }
-
-            img {
-                height: 24px;
-                width: 24px;
+            button {
+                flex: 1 1 100%;
             }
         }
     }

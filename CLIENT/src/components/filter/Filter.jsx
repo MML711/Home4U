@@ -1,5 +1,6 @@
 import "./filter.scss";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { Search } from "lucide-react";
 import { listUrl } from "../../lib/search";
 
 // The search form on the list page. Its fields start from the address, and
@@ -24,7 +25,7 @@ function Filter() {
               type="text"
               id="city"
               name="city"
-              placeholder="City"
+              placeholder="City or borough"
               defaultValue={current("city")}
             />
           </div>
@@ -49,7 +50,7 @@ function Filter() {
             </select>
           </div>
           <div className="item">
-            <label htmlFor="minPrice">Min Price</label>
+            <label htmlFor="minPrice">Min price</label>
             <input
               type="number"
               id="minPrice"
@@ -61,7 +62,7 @@ function Filter() {
             />
           </div>
           <div className="item">
-            <label htmlFor="maxPrice">Max Price</label>
+            <label htmlFor="maxPrice">Max price</label>
             <input
               type="number"
               id="maxPrice"
@@ -81,8 +82,9 @@ function Filter() {
               ))}
             </select>
           </div>
-          <button type="submit" aria-label="Search">
-            <img src="/search.png" alt="" />
+          <button type="submit">
+            <Search size={18} strokeWidth={2.6} />
+            Search
           </button>
         </div>
       </form>

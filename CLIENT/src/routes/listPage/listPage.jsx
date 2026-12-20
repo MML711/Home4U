@@ -1,6 +1,6 @@
 import "./listPage.scss";
 import Filter from "../../components/filter/Filter";
-import Card from "../../components/card/Card";
+import List from "../../components/list/List";
 import Map from "../../components/map/Map";
 import { Await, Link, useLoaderData, useLocation, useSearchParams } from "react-router-dom";
 import { Suspense } from "react";
@@ -44,16 +44,17 @@ function ListPage() {
               resolve={data.postResponse}
               errorElement={<p className="status error" role="alert">Couldn&apos;t load the homes. Please try again in a moment.</p>}
             >
-              {(res) =>
-                res.data.length > 0 ? (
-                  res.data.map((post) => <Card key={post.id} item={post} />)
-                ) : (
-                  <div className="empty">
-                    <p>Nothing matches this search. Try fewer filters, or another city.</p>
-                    <Link to="/list">Browse all homes</Link>
-                  </div>
-                )
-              }
+              {(res) => (
+                <List
+                  posts={res.data}
+                  empty={
+                    <div className="empty">
+                      <p>Nothing matches this search. Try fewer filters, or another area.</p>
+                      <Link to="/list">Browse all homes</Link>
+                    </div>
+                  }
+                />
+              )}
             </Await>
           </Suspense>
         </div>
