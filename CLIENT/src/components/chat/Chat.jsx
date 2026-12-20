@@ -103,6 +103,12 @@ function Chat({ chats }) {
     <div className="chat">
       <div className="messages">
         <h1>Messages</h1>
+        {chats.length === 0 && (
+          <p className="empty">
+            No messages yet. To talk to an owner, open their listing and
+            press &quot;Send a Message&quot;.
+          </p>
+        )}
         {error && !chat && <p className="error" role="alert">{error}</p>}
         {chats.map((c) => (
           <div

@@ -16,10 +16,7 @@ function Filter() {
 
   return (
     <div className="filter">
-      <h1>
-        Search results for <b>{current("city")}</b>
-      </h1>
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} role="search" aria-label="Filter homes">
         <div className="top">
           <div className="item">
             <label htmlFor="city">Location</label>

@@ -5,11 +5,6 @@
     flex-direction: column;
     gap: 10px;
 
-    h1 {
-        font-weight: 300;
-        font-size: 24px;
-    }
-
     form {
         display: flex;
         flex-direction: column;
@@ -60,9 +55,6 @@
                 }
             }
 
-            button {
-                width: 100%;
-            }
         }
 
         button {
@@ -71,6 +63,11 @@
             border: none;
             cursor: pointer;
             background-color: #fece51;
+
+            // After the width above, so it wins on phones.
+            @include sm {
+                width: 100%;
+            }
 
             img {
                 height: 24px;

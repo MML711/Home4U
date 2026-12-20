@@ -1,7 +1,9 @@
 import "./list.scss";
 import Card from "../card/Card";
 
-function List({posts}) {
+// Listing cards; `empty` is shown instead when there are none.
+function List({posts, empty = null}) {
+  if (posts.length === 0) return empty;
   return (
     <div className="list">
       {posts.map((item) => (
