@@ -2,7 +2,7 @@ import "./profileUpdatePage.scss";
 import { useContext, useState } from "react";
 import { AuthContext } from "../../context/AuthContext";
 import apiRequest, { errorMessage } from "../../lib/apiRequest";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import UploadWidget from "../../components/uploadWidget/UploadWidget";
 
 function ProfileUpdatePage() {
@@ -40,9 +40,24 @@ function ProfileUpdatePage() {
 
   return (
     <div className="profileUpdatePage">
-      <div className="formContainer">
+      <div className="panel">
+        <h1>Edit profile</h1>
+        <div className="sideContainer">
+          <img
+            src={avatar || currentUser.avatar || "/noavatar.jpg"}
+            alt="Your profile photo"
+            className="avatar"
+          />
+          <div className="upload">
+            <UploadWidget
+              options={{ multiple: false, maxImageFileSize: 2000000, folder: "avatars" }}
+              onUpload={setAvatar}
+              label="Upload a photo"
+            />
+            <small>Up to 2 MB. It&apos;s kept when you save your changes.</small>
+          </div>
+        </div>
         <form onSubmit={handleSubmit}>
-          <h1>Update Profile</h1>
           <div className="item">
             <label htmlFor="username">Username</label>
             <input
@@ -81,21 +96,12 @@ function ProfileUpdatePage() {
               placeholder="Needed to set a new password"
             />
           </div>
-          <button>Update</button>
+          <div className="submit">
+            <button>Save changes</button>
+            <Link to="/profile">Cancel</Link>
+          </div>
           {error && <p className="error" role="alert">{error}</p>}
         </form>
-      </div>
-      <div className="sideContainer">
-        <img
-          src={avatar || currentUser.avatar || "/noavatar.jpg"}
-          alt="Your profile photo"
-          className="avatar"
-        />
-        <UploadWidget
-          options={{ multiple: false, maxImageFileSize: 2000000, folder: "avatars" }}
-          onUpload={setAvatar}
-          label="Upload a photo"
-        />
       </div>
     </div>
   );

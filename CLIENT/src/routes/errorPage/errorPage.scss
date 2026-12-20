@@ -1,43 +1,65 @@
+@use "../../responsive.scss" as *;
 @use "../../theme.scss" as *;
 
+// Not found, or a page that couldn't load: centred, with ways out.
 .errorPage {
   @include container;
-  padding-top: 60px;
+  max-width: calc(600px + 2 * var(--gutter));
+  padding-top: 96px;
+  padding-bottom: 96px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+
+  @include sm {
+    padding-top: 56px;
+    padding-bottom: 56px;
+  }
+
+  .icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 20px;
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 
   h1 {
     font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+
+    @include sm {
+      font-size: 32px;
+    }
   }
 
   p {
-    max-width: 560px;
     font-size: 18px;
-    line-height: 1.5;
-    color: #555;
+    line-height: 1.55;
+    color: var(--muted);
   }
 
   .actions {
+    margin-top: 8px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 20px;
+    justify-content: center;
+    gap: 12px;
 
     a,
     button {
-      font: inherit;
-      padding: 12px 20px;
-      border: 1px solid #ccc;
-      border-radius: 5px;
-      background-color: white;
-      cursor: pointer;
+      @include button-secondary;
     }
 
     .primary {
-      font-weight: bold;
-      background-color: #fece51;
-      border-color: #fece51;
+      @include button-primary;
     }
   }
 }

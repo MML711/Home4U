@@ -1,66 +1,94 @@
+@use "../../responsive.scss" as *;
 @use "../../theme.scss" as *;
 
 .profileUpdatePage {
     @include container;
-    @include below-header;
-    display: flex;
+    padding-top: 40px;
+    padding-bottom: 72px;
 
-    .formContainer {
-        flex: 3;
+    @include sm {
+        padding-top: 20px;
+        padding-bottom: 48px;
+    }
+
+    .panel {
+        @include card;
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 32px;
+        border: 1px solid var(--border);
         display: flex;
-        align-items: center;
-        justify-content: center;
+        flex-direction: column;
+        gap: 24px;
 
-        form {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
+        @include sm {
+            padding: 20px;
+        }
 
-            .item {
-                display: flex;
-                flex-direction: column;
-                gap: 6px;
-
-                label {
-                    font-size: 14px;
-                    font-weight: bold;
-                }
-
-                input {
-                    padding: 20px;
-                    border-radius: 5px;
-                    border: 1px solid gray;
-                }
-            }
-
-            button {
-                padding: 20px;
-                border-radius: 5px;
-                border: none;
-                background-color: teal;
-                color: white;
-                font-weight: bold;
-                cursor: pointer;
-            }
-
-            .error {
-                color: #c62828;
-            }
+        h1 {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
         }
     }
 
     .sideContainer {
-        flex: 2;
-        background-color: #fcf5f3;
         display: flex;
-        flex-direction: column;
-        gap: 20px;
         align-items: center;
-        justify-content: center;
+        gap: 20px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--divider);
 
         .avatar {
-            width: 50%;
+            flex: none;
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
             object-fit: cover;
+        }
+
+        .upload {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+
+            small {
+                font-size: 13px;
+                color: var(--muted);
+            }
+        }
+    }
+
+    form {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+
+        .item {
+            @include field;
+
+            input {
+                @include input;
+            }
+        }
+
+        .submit {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 6px;
+
+            button {
+                @include button-primary;
+            }
+
+            a {
+                @include button-secondary;
+            }
+        }
+
+        .error {
+            @include error;
         }
     }
 }

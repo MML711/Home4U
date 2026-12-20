@@ -1,170 +1,223 @@
 @use "../../responsive.scss" as *;
 @use "../../theme.scss" as *;
 
+// The form in sections; the photos in the right-hand column, in view while
+// the form scrolls. On phones and tablets the photos come last, before Save.
 .listingForm {
   @include container;
-  display: flex;
+  padding-top: 32px;
+  padding-bottom: 72px;
 
-  @include md {
-    flex-direction: column;
+  @include sm {
+    padding-top: 20px;
+    padding-bottom: 48px;
   }
 
   .formContainer {
-    flex: 3;
-
-    @include md {
-      flex: none;
-    }
-
     h1 {
-      margin-top: 30px;
+      margin-bottom: 24px;
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+
+      @include sm {
+        font-size: 28px;
+      }
     }
 
     form {
-      margin: 30px 50px 100px 0;
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      align-items: start;
+      gap: 20px 40px;
+
+      > * {
+        grid-column: 1;
+      }
 
       @include md {
-        margin: 30px 0 50px;
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    fieldset {
+      @include card;
+      min-width: 0;
+      padding: 24px;
+      border: 1px solid var(--border);
+
+      @include sm {
+        padding: 20px 16px;
       }
 
-      .item {
-        width: 30%;
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
+      legend {
+        float: left;
+        width: 100%;
+        margin-bottom: 16px;
+        font-size: 18px;
+        font-weight: 800;
+      }
+
+      legend + * {
+        clear: both;
+      }
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+
+      @include sm {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .item {
+      @include field;
+
+      &.wide {
+        grid-column: 1 / -1;
+      }
+
+      input {
+        @include input;
+      }
+
+      select {
+        @include select;
+      }
+    }
+
+    .hint {
+      grid-column: 1 / -1;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    // Quill's own style makes the box as tall as the whole editor, so it
+    // would spill over what follows by the toolbar's height.
+    .description {
+      .quill {
+        border-radius: var(--radius-sm);
+
+        > .ql-toolbar {
+          border-color: var(--border-strong);
+          border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+          font-family: inherit;
+        }
+
+        > .ql-container {
+          height: auto;
+          border-color: var(--border-strong);
+          border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+          font-family: inherit;
+
+          > .ql-editor {
+            height: 220px;
+            font-size: 16px;
+            line-height: 1.6;
+          }
+        }
+      }
+    }
+
+    .submit {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+
+      .sendButton {
+        @include button-primary;
+        min-height: 52px;
+        padding: 0 32px;
+
+        &:disabled {
+          cursor: wait;
+        }
 
         @include sm {
-          width: 100%;
-        }
-
-        label,
-        .label {
-          font-size: 14px;
-          font-weight: bold;
-        }
-
-        input,
-        select {
-          padding: 16px;
-          border-radius: 5px;
-          border: 1px solid gray;
-          font: inherit;
-          background-color: white;
-        }
-
-        small {
-          font-size: 13px;
-          color: #555;
-        }
-
-        &.description {
-          width: 100%;
-
-          // Quill's own style makes the box as tall as the whole editor,
-          // so it would spill over the next row by the toolbar's height.
-          .quill > .ql-container {
-            height: auto;
-
-            > .ql-editor {
-              height: 200px;
-              font-size: 16px;
-            }
-          }
+          flex: 1 1 100%;
         }
       }
 
-      .hint {
-        width: 100%;
-        margin-top: -10px;
-        font-size: 13px;
-        color: #555;
-      }
-
-      .submit {
-        width: 100%;
-        display: flex;
-        align-items: center;
-        gap: 20px;
-        flex-wrap: wrap;
-
-        .sendButton {
-          padding: 16px 40px;
-          border-radius: 5px;
-          border: none;
-          background-color: teal;
-          color: white;
-          font: inherit;
-          font-weight: bold;
-          cursor: pointer;
-
-          &:disabled {
-            background-color: #6c9c9b;
-            cursor: wait;
-          }
-        }
-
-        .error {
-          color: #c62828;
-        }
+      .error {
+        @include error;
       }
     }
   }
 
-  .sideContainer {
-    flex: 2;
-    background-color: #fcf5f3;
-    // No side padding: the panel lines up with the navigation bar's.
-    padding: 30px 0;
+  .formContainer form > .sideContainer {
+    grid-column: 2;
+    grid-row: 1 / span 6;
+    position: sticky;
+    top: calc(var(--header-height) + 24px);
     display: flex;
     flex-direction: column;
     gap: 16px;
-    align-items: center;
 
     @include md {
-      flex: none;
+      grid-column: 1;
+      grid-row: auto;
+      position: static;
     }
 
-    p {
-      padding: 0 20px;
-      color: #555;
-      text-align: center;
+    legend {
+      margin-bottom: 0;
+    }
+
+    > p {
+      font-size: 14px;
+      color: var(--muted);
     }
 
     .photos {
-      width: 100%;
-      padding: 0 20px;
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-      gap: 12px;
+      gap: 10px;
+
+      &:empty {
+        display: none;
+      }
 
       .photo {
         position: relative;
+        aspect-ratio: 4 / 3;
+        border-radius: var(--radius-sm);
+        overflow: hidden;
+        background-color: var(--track);
 
         img {
           width: 100%;
-          height: 110px;
+          height: 100%;
           object-fit: cover;
-          border-radius: 5px;
-          display: block;
         }
 
         button {
           position: absolute;
           top: 6px;
           right: 6px;
-          padding: 4px 8px;
+          width: 32px;
+          height: 32px;
           border: none;
-          border-radius: 4px;
-          background-color: rgba(0, 0, 0, 0.7);
+          border-radius: 50%;
+          background-color: rgba(15, 23, 42, 0.75);
           color: white;
-          font-size: 12px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
           cursor: pointer;
+
+          &:hover {
+            background-color: var(--danger);
+          }
         }
       }
+    }
+
+    .uploadButton {
+      width: 100%;
     }
   }
 }

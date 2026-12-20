@@ -1,9 +1,13 @@
 import "./errorPage.scss";
 import { isRouteErrorResponse, Link, useRouteError } from "react-router-dom";
+import { CloudOff, MapPinOff, TriangleAlert } from "lucide-react";
 
 export function NotFound() {
   return (
     <div className="errorPage">
+      <span className="icon">
+        <MapPinOff size={28} />
+      </span>
       <h1>Page not found</h1>
       <p>
         The page or listing you&apos;re looking for doesn&apos;t exist. It may
@@ -27,6 +31,9 @@ function ErrorPage() {
 
   return (
     <div className="errorPage">
+      <span className="icon">
+        {noAnswer ? <CloudOff size={28} /> : <TriangleAlert size={28} />}
+      </span>
       <h1>Something went wrong</h1>
       <p>
         {noAnswer

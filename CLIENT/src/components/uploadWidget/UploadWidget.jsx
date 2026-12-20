@@ -1,5 +1,6 @@
 import "./uploadWidget.scss";
 import { useEffect, useRef, useState } from "react";
+import { ImagePlus } from "lucide-react";
 import apiRequest, { errorMessage } from "../../lib/apiRequest";
 
 // A button that opens Cloudinary's upload widget and calls onUpload with
@@ -85,6 +86,7 @@ function UploadWidget({ options, onUpload, label = "Upload photos", disabled = f
         onClick={openWidget}
         disabled={!loaded || !account || disabled}
       >
+        <ImagePlus size={18} />
         {settled ? label : "Loading..."}
       </button>
       {error && <p className="error" role="alert">{error}</p>}
