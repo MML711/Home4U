@@ -7,12 +7,14 @@ import { AuthContext } from "../../context/AuthContext";
 function Layout() {
   return (
     <div className="layout">
-      <div className="navbar">
+      {/* The header stays on screen; the keyboard can jump past it. */}
+      <a href="#main" className="skipLink">Skip to content</a>
+      <header className="navbar">
         <Navbar />
-      </div>
-      <div className="content">
+      </header>
+      <main id="main" className="content" tabIndex={-1}>
         <Outlet />
-      </div>
+      </main>
     </div>
   );
 }

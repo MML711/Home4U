@@ -1,5 +1,7 @@
+@use "../../theme.scss" as *;
+
 .errorPage {
-  max-width: 560px;
+  @include container;
   padding-top: 60px;
   display: flex;
   flex-direction: column;
@@ -10,6 +12,7 @@
   }
 
   p {
+    max-width: 560px;
     font-size: 18px;
     line-height: 1.5;
     color: #555;

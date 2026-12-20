@@ -1,17 +1,18 @@
 @use "../../responsive.scss" as *;
+@use "../../theme.scss" as *;
 
 .profilePage {
+    @include container;
     display: flex;
-    height: 100%;
+    align-items: flex-start;
 
     @include md {
         flex-direction: column;
-        overflow: scroll;
+        align-items: stretch;
     }
 
     .details {
         flex: 3;
-        overflow-y: scroll;
         padding-bottom: 50px;
 
         @include md {
@@ -89,11 +90,15 @@
     .chatContainer {
         flex: 2;
         background-color: #fcf5f3;
-        height: 100%;
+        // The conversation stays in view while the listings scroll.
+        position: sticky;
+        top: var(--header-height);
+        height: calc(100vh - var(--header-height));
 
         @include md {
             flex: none;
-            height: max-content;
+            position: static;
+            height: 600px;
         }
 
         .wrapper {

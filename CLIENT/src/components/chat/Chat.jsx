@@ -17,8 +17,10 @@ function Chat({ chats }) {
 
   const decrease = useNotificationStore(state => state.decrease);
 
+  // The conversation scrolls to its newest message; the page stays put.
   useEffect(() => {
-    messageEndRef.current?.scrollIntoView({behavior: "smooth"});
+    const box = messageEndRef.current?.parentElement;
+    box?.scrollTo({ top: box.scrollHeight, behavior: "smooth" });
   }, [chat])
 
   // Shows a fetched chat; if it was unread, the badge goes down by one.

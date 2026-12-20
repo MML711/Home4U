@@ -1,59 +1,61 @@
 @use "../../responsive.scss" as *;
+@use "../../theme.scss" as *;
 
 nav {
-  height: 100px;
+  @include container;
+  height: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;
-
-  a {
-    transition: all 0.4s ease;
-
-    &:hover {
-        scale: 1.05;
-    }
-  }
+  gap: 16px;
 
   .left {
-    flex: 3;
     display: flex;
     align-items: center;
-    gap: 50px;
-
-    @include lg {
-      gap: 36px;
-    }
+    gap: 4px;
+    min-width: 0;
 
     .logo {
-        font-weight: bold;
-        font-size: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-right: 20px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+
+      .mark {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background-color: var(--accent);
+        color: white;
         display: flex;
         align-items: center;
-        gap: 10px;
-
-        img {
-            width: 28px;
-        }
-
-        span {
-          @include md {
-            display: none;
-          }
-
-          @include sm {
-            display: initial;
-          }
-        }
+        justify-content: center;
+      }
     }
 
     .page {
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-weight: 500;
       white-space: nowrap;
-      border-bottom: 2px solid transparent;
+      transition: background-color 0.15s ease;
+
+      &:hover {
+        background-color: var(--surface);
+      }
 
       // The page you're on.
       &.active {
-        font-weight: bold;
-        border-bottom-color: #fece51;
+        font-weight: 700;
+        color: var(--accent);
+        background-color: var(--accent-soft);
+      }
+
+      @include md {
+        padding: 10px 12px;
       }
 
       // On phones the pages are in the menu.
@@ -64,85 +66,107 @@ nav {
   }
 
   .right {
-    flex: 2;
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    background-color: #fcf5f3;
-    height: 100%;
-
-    @include md {
-      background-color: transparent;
-    }
-
-    a {
-      padding: 12px 24px;
-      margin: 20px;
-    }
-
-    .user {
-      display: flex;
-      align-items: center;
-      font-weight: bold;
-
-      img {
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        object-fit: cover;
-        margin-right: 20px;
-      }
-
-      span {
-        @include sm {
-          display: none;
-        }
-      }
-
-      .profile {
-        padding: 12px 24px;
-        background-color: #fece51;
-        cursor: pointer;
-        border: none;
-        position: relative;
-
-        // On phones Profile is in the menu.
-        @include sm {
-          display: none;
-        }
-
-        span {
-          display: initial;
-        }
-
-        .notification {
-          position: absolute;
-          top: -8px;
-          right: -8px;
-          background-color: #c62828;
-          color: white;
-          border-radius: 50%;
-          width: 26px;
-          height: 26px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-      }
-    }
+    gap: 8px;
 
     .auth {
       display: flex;
       align-items: center;
-      font-weight: bold;
+      gap: 4px;
+      font-weight: 700;
+
+      a {
+        padding: 12px 16px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+
+      .signIn:hover {
+        background-color: var(--surface);
+      }
+
+      .signUp {
+        padding: 12px 20px;
+        background-color: var(--accent);
+        color: white;
+
+        &:hover {
+          background-color: var(--accent-hover);
+        }
+      }
 
       // On phones Sign in and Sign up are in the menu.
       @include sm {
         display: none;
       }
+    }
 
-      .register {
-          background-color: #fece51;
+    .profile {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 16px 4px 4px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-weight: 700;
+      transition: background-color 0.15s ease;
+
+      &:hover {
+        background-color: var(--surface);
+      }
+
+      &.active {
+        border-color: var(--accent-soft);
+        background-color: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      img {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        object-fit: cover;
+      }
+
+      .name {
+        max-width: 160px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+
+        @include md {
+          display: none;
+        }
+      }
+
+      @include md {
+        padding-right: 4px;
+      }
+
+      .notification {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        min-width: 22px;
+        height: 22px;
+        padding: 0 6px;
+        border-radius: 999px;
+        border: 2px solid white;
+        background-color: var(--danger);
+        color: white;
+        font-size: 12px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      // On phones Profile is in the menu.
+      @include sm {
+        display: none;
       }
     }
 
@@ -151,70 +175,78 @@ nav {
       // Above the open menu, so it can close it.
       position: relative;
       z-index: 1009;
-      padding: 0;
-      border: none;
-      background: none;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background-color: white;
+      color: var(--ink);
       cursor: pointer;
-
-      img {
-        width: 36px;
-        height: 36px;
-        display: block;
-      }
+      align-items: center;
+      justify-content: center;
 
       // Unread messages (the Profile link with its count is in the menu).
       .dot {
         position: absolute;
-        top: -2px;
-        right: -2px;
+        top: 2px;
+        right: 2px;
         width: 12px;
         height: 12px;
         border-radius: 50%;
-        background-color: #c62828;
+        background-color: var(--danger);
         border: 2px solid white;
       }
 
       @include sm {
-        display: block;
+        display: flex;
       }
+    }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background-color: rgba(15, 23, 42, 0.4);
     }
 
     // The phone menu slides in from the right. While closed it's hidden
     // (not just off-screen), so the keyboard can't reach its links.
     .menu {
       display: none;
-      position: absolute;
+      position: fixed;
       top: 0;
-      right: -70%;
-      background-color: black;
-      color: white;
-      height: 100vh;
-      width: 70%;
-      visibility: hidden;
-      transition: right 0.6s ease, visibility 0.6s;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      font-size: 24px;
-      text-align: center;
+      right: 0;
       z-index: 1001;
+      width: min(320px, 85%);
+      height: 100vh;
+      height: 100dvh;
+      padding: calc(var(--header-height) + 8px) 16px 24px;
+      background-color: white;
+      box-shadow: var(--shadow-float);
+      flex-direction: column;
+      gap: 4px;
+      transform: translateX(100%);
+      visibility: hidden;
+      transition: transform 0.3s ease, visibility 0.3s;
 
       @include sm {
         display: flex;
       }
 
       &.active {
-        right: 0;
+        transform: none;
         visibility: visible;
       }
 
       a {
-        margin: 0;
-        padding: 16px 12px;
+        padding: 14px 16px;
+        border-radius: var(--radius-sm);
+        font-size: 18px;
+        font-weight: 700;
 
         &.active {
-          color: #fece51;
+          color: var(--accent);
+          background-color: var(--accent-soft);
         }
       }
     }

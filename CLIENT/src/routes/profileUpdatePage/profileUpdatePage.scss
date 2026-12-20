@@ -1,5 +1,8 @@
+@use "../../theme.scss" as *;
+
 .profileUpdatePage {
-    height: 100%;
+    @include container;
+    @include below-header;
     display: flex;
 
     .formContainer {

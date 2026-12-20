@@ -14,12 +14,10 @@
         cursor: pointer;
     }
 
+    // Fixed: it covers the screen wherever the page is scrolled to.
     .fullSlider {
-        position: absolute;
-        width: 100vw;
-        height: 100vh;
-        top: 0;
-        left: 0;
+        position: fixed;
+        inset: 0;
         background-color: black;
         display: flex;
         justify-content: space-between;

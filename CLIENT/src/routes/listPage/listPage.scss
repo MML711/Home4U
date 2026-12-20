@@ -1,8 +1,10 @@
 @use "../../responsive.scss" as *;
+@use "../../theme.scss" as *;
 
 .listPage {
+    @include container;
     display: flex;
-    height: 100%;
+    height: calc(100vh - var(--header-height));
 
     .listContainer {
         flex: 3;

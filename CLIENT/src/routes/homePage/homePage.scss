@@ -1,15 +1,14 @@
 @use "../../responsive.scss" as *;
+@use "../../theme.scss" as *;
 
 // The page scrolls: the search fills the first screen, the latest
 // listings come below it.
 .homePage {
-    height: 100%;
-    overflow-y: auto;
-    overflow-x: hidden;
+    @include container;
 
     .hero {
         display: flex;
-        min-height: 100%;
+        min-height: calc(100vh - var(--header-height));
     }
 
     .textContainer {
