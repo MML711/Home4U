@@ -7,8 +7,19 @@ import { optionalInt, requireOneOf } from "../lib/validate.js";
 // A filter that's empty or "any" means no filter.
 const given = (value) => value !== undefined && value !== "" && value !== "any";
 
+// The ids of the given listings that this user saved.
+async function savedIdsOf(userId, postIds) {
+    if (!userId || postIds.length === 0) return new Set();
+    const saved = await prisma.savedPost.findMany({
+        where: { userId, postId: { in: postIds } },
+        select: { postId: true },
+    });
+    return new Set(saved.map((s) => s.postId));
+}
+
 // Search. Every filter is optional; a value no listing can have is a 400.
 // limit (1-50) returns only the newest matches, e.g. for the home page.
+// For a signed-in visitor each listing says whether they saved it.
 export const getPosts = async (req, res) => {
     const query = req.query;
 
@@ -20,7 +31,7 @@ export const getPosts = async (req, res) => {
         const maxPrice = optionalInt(query.maxPrice, "Max price", { min: 0, max: 100000000 }) || null;
         const bedroom = optionalInt(query.bedroom, "Bedrooms", { min: 0, max: 50 });
 
-        const posts = await prisma.post.findMany({
+        const findPosts = prisma.post.findMany({
             where: {
                 city: city ? { equals: city, mode: "insensitive" } : undefined,
                 type: given(query.type) ? requireOneOf(query.type, "Type", LISTING_TYPES) : undefined,
@@ -34,8 +45,11 @@ export const getPosts = async (req, res) => {
             orderBy: { createdAt: "desc" },
             take: limit ?? undefined,
         });
+        // A missing or old token just means "not signed in" here.
+        const [posts, userId] = await Promise.all([findPosts, userIdFromToken(req.cookies?.token)]);
+        const savedIds = await savedIdsOf(userId, posts.map((p) => p.id));
 
-        res.status(200).json(posts);
+        res.status(200).json(posts.map((p) => ({ ...p, isSaved: savedIds.has(p.id) })));
     } catch (err) {
         sendError(res, err, "Failed to get posts!");
     }

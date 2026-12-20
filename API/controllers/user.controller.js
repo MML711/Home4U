@@ -105,9 +105,12 @@ export const profilePosts = async (req, res) => {
       orderBy: { createdAt: "desc" },
     });
 
-    const savedPosts = saved.map((item) => item.post);
-
-    res.status(200).json({ userPosts, savedPosts });
+    // Each listing says whether you saved it, as in a search.
+    const savedIds = new Set(saved.map((item) => item.postId));
+    res.status(200).json({
+      userPosts: userPosts.map((p) => ({ ...p, isSaved: savedIds.has(p.id) })),
+      savedPosts: saved.map((item) => ({ ...item.post, isSaved: true })),
+    });
   } catch (err) {
     sendError(res, err, "Failed to get profile post!");
   }
