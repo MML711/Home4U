@@ -1,8 +1,11 @@
 import { Link } from "react-router-dom";
 import "./card.scss";
 import { formatPrice, plural, TYPE_LABELS } from "../../lib/format";
+import { useListingActions } from "../../lib/useListingActions";
 
 function Card({item}) {
+    const { saved, isSaving, error, isOwn, toggleSave, messageOwner } = useListingActions(item);
+
     return (
         <div className="card">
             <Link to={`/${item.id}`} className="imageContainer">
@@ -31,15 +34,33 @@ function Card({item}) {
                         <span>{plural(item.bathroom, "bathroom")}</span>
                     </div>
                 </div>
-                <div className="icons">
-                    <div className="icon">
-                        <img src="/save.png" alt="" />
+                {/* Your own listings can't be saved or messaged about. */}
+                {!isOwn && (
+                    <div className="icons">
+                        <button
+                            type="button"
+                            className={saved ? "icon saved" : "icon"}
+                            onClick={toggleSave}
+                            disabled={isSaving}
+                            aria-pressed={saved}
+                            aria-label={`Save ${item.title}`}
+                            title={saved ? "Saved" : "Save"}
+                        >
+                            <img src="/save.png" alt="" />
+                        </button>
+                        <button
+                            type="button"
+                            className="icon"
+                            onClick={messageOwner}
+                            aria-label={`Message the owner of ${item.title}`}
+                            title="Message the owner"
+                        >
+                            <img src="/chat.png" alt="" />
+                        </button>
                     </div>
-                    <div className="icon">
-                        <img src="/chat.png" alt="" />
-                    </div>
-                </div>
+                )}
             </div>
+            {error && <p className="error" role="alert">{error}</p>}
         </div>
         </div>
     )

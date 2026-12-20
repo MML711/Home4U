@@ -1,12 +1,10 @@
 import "./singlePage.scss";
 import Slider from "../../components/slider/Slider";
 import Map from "../../components/map/Map";
-import { useLoaderData, useLocation, useNavigate } from "react-router-dom";
+import { useLoaderData } from "react-router-dom";
 import DOMPurify from "dompurify";
-import { useContext, useState } from "react";
-import { AuthContext } from "../../context/AuthContext";
-import apiRequest, { errorMessage } from "../../lib/apiRequest";
 import { distance, formatPrice, plural, TYPE_LABELS } from "../../lib/format";
+import { useListingActions } from "../../lib/useListingActions";
 
 const UTILITIES = {
   owner: "Owner is responsible",
@@ -16,49 +14,16 @@ const UTILITIES = {
 const PETS = { allowed: "Pets allowed", "not-allowed": "No pets" };
 const NOT_GIVEN = "Not specified";
 
+// Going from one listing to another keeps this page mounted; the key
+// starts each listing afresh (its saved state, any error).
 function SinglePage() {
   const post = useLoaderData();
+  return <Listing key={post.id} post={post} />;
+}
+
+function Listing({ post }) {
   const detail = post.postDetail;
-  const [saved, setSaved] = useState(post.isSaved);
-  const [isSaving, setIsSaving] = useState(false);
-  const [error, setError] = useState("");
-  const { currentUser } = useContext(AuthContext);
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  // Signed-out visitors sign in first, and come back here.
-  const signInFirst = () => navigate("/login", { state: { from: location.pathname } });
-
-  const handleSave = async () => {
-    if (!currentUser) return signInFirst();
-
-    setError("");
-    setIsSaving(true);
-    setSaved(prev => !prev);
-    try {
-      await apiRequest.post("/users/save", { postId: post.id });
-    } catch (err) {
-      setSaved(prev => !prev);
-      setError(errorMessage(err, "Couldn't save this home. Please try again."));
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleSendMessage = async () => {
-    if (!currentUser) return signInFirst();
-
-    setError("");
-    try {
-      // Starts a chat with the post's owner, or returns the existing one.
-      const res = await apiRequest.post("/chats", { receiverId: post.userId });
-      navigate("/profile", { state: { openChatId: res.data.id } });
-    } catch (err) {
-      setError(errorMessage(err, "Couldn't start a conversation. Please try again."));
-    }
-  };
-
-  const isOwnPost = currentUser?.id === post.userId;
+  const { saved, isSaving, error, isOwn, toggleSave, messageOwner } = useListingActions(post);
 
   const nearby = [
     { icon: "/school.png", label: "School", metres: detail.school },
@@ -163,14 +128,14 @@ function SinglePage() {
             <Map items={[post]} />
           </div>
           <div className="buttons">
-            {!isOwnPost && (
-              <button onClick={handleSendMessage}>
+            {!isOwn && (
+              <button onClick={messageOwner}>
                 <img src="/chat.png" alt="" />
                 Send a Message
               </button>
             )}
             <button
-              onClick={handleSave}
+              onClick={toggleSave}
               disabled={isSaving}
               aria-pressed={saved}
               style={{backgroundColor: saved ? "#fece51" : "white"}}
