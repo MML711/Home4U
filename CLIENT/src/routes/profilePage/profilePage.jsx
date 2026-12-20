@@ -4,6 +4,7 @@ import List from "../../components/list/List";
 import apiRequest, { errorMessage } from "../../lib/apiRequest";
 import { Await, Link, useLoaderData, useNavigate } from "react-router-dom";
 import { Suspense, useContext, useState } from "react";
+import { LogOut, Pencil, Plus } from "lucide-react";
 import { AuthContext } from "../../context/AuthContext";
 
 function ProfilePage() {
@@ -28,55 +29,59 @@ function ProfilePage() {
     }
   }
 
+  const loadError = <p className="status">Couldn&apos;t load these homes. Please try again in a moment.</p>;
+
   return (
     <div className="profilePage">
       <div className="details">
-        <div className="wrapper">
+        <section className="info" aria-labelledby="profile-title">
+          <img src={currentUser.avatar || "/noavatar.jpg"} alt="" />
+          <div className="who">
+            <h1 id="profile-title">{currentUser.username}</h1>
+            <p>{currentUser.email}</p>
+          </div>
+          <div className="actions">
+            <Link to="/profile/update" className="edit">
+              <Pencil size={16} />
+              Edit profile
+            </Link>
+            <button onClick={handleLogout}>
+              <LogOut size={16} />
+              Sign out
+            </button>
+          </div>
+          {logoutError && <p className="error" role="alert">{logoutError}</p>}
+        </section>
+        <section aria-labelledby="listings-title">
           <div className="title">
-            <h1>User Information</h1>
-            <Link to="/profile/update" className="button">Update Profile</Link>
+            <h2 id="listings-title">Your listings</h2>
+            <Link to="/add" className="button">
+              <Plus size={18} />
+              Post a listing
+            </Link>
           </div>
-          <div className="info">
-            <span>
-              Avatar:
-              <img
-                src={currentUser.avatar || "/noavatar.jpg"}
-                alt=""
-              />
-            </span>
-            <span>Username: <b>{currentUser.username}</b></span>
-            <span>E-mail: <b>{currentUser.email}</b></span>
-            <button onClick={handleLogout}>Logout</button>
-            {logoutError && <p className="error" role="alert">{logoutError}</p>}
-          </div>
-          <div className="title">
-            <h1>My listings</h1>
-            <Link to="/add" className="button">Post a listing</Link>
-          </div>
-          <Suspense fallback={<p>Loading...</p>}>
-            <Await
-              resolve={post.postResponse}
-              errorElement={<p>Error loading posts!</p>}
-            >
+          <Suspense fallback={<p className="status">Loading...</p>}>
+            <Await resolve={post.postResponse} errorElement={loadError}>
               {(postResponse) => (
                 <List
                   posts={postResponse.data.userPosts}
+                  headingLevel={3}
                   empty={<p className="empty">You haven&apos;t listed a home yet.</p>}
                 />
               )}
             </Await>
           </Suspense>
+        </section>
+        <section aria-labelledby="saved-title">
           <div className="title">
-            <h1>Saved homes</h1>
+            <h2 id="saved-title">Saved homes</h2>
           </div>
-          <Suspense fallback={<p>Loading...</p>}>
-            <Await
-              resolve={post.postResponse}
-              errorElement={<p>Error loading posts!</p>}
-            >
+          <Suspense fallback={<p className="status">Loading...</p>}>
+            <Await resolve={post.postResponse} errorElement={loadError}>
               {(postResponse) => (
                 <List
                   posts={postResponse.data.savedPosts}
+                  headingLevel={3}
                   empty={
                     <p className="empty">
                       Homes you save appear here. <Link to="/list">Browse homes</Link>
@@ -86,20 +91,18 @@ function ProfilePage() {
               )}
             </Await>
           </Suspense>
-        </div>
+        </section>
       </div>
-      <div className="chatContainer">
-        <div className="wrapper">
-          <Suspense fallback={<p>Loading...</p>}>
-              <Await
-                resolve={post.chatResponse}
-                errorElement={<p>Error loading chats!</p>}
-              >
-                {(chatResponse) => <Chat chats={chatResponse.data}/>}
-              </Await>
-            </Suspense>
-        </div>
-      </div>
+      <aside className="chatContainer" aria-label="Messages">
+        <Suspense fallback={<p className="status">Loading...</p>}>
+          <Await
+            resolve={post.chatResponse}
+            errorElement={<p className="status">Couldn&apos;t load your messages. Please try again in a moment.</p>}
+          >
+            {(chatResponse) => <Chat chats={chatResponse.data}/>}
+          </Await>
+        </Suspense>
+      </aside>
     </div>
   );
 }
