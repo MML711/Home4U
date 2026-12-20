@@ -3,11 +3,22 @@ export function plural(count, word) {
   return `${count} ${word}${count === 1 ? "" : "s"}`;
 }
 
-// Metres as "450 m" or "1.2 km"; null when not given.
+const METRES_PER_MILE = 1609.344;
+const FEET_PER_METRE = 3.28084;
+
+// Distances are stored in metres and shown in US units: "330 ft" under a
+// tenth of a mile, then "0.4 mi". null when not given.
 export function distance(metres) {
   if (metres === null || metres === undefined) return null;
-  return metres < 1000 ? `${metres} m` : `${Number((metres / 1000).toFixed(1))} km`;
+  const miles = metres / METRES_PER_MILE;
+  if (miles < 0.1) return `${Math.round((metres * FEET_PER_METRE) / 10) * 10} ft`;
+  return `${Number(miles.toFixed(1))} mi`;
 }
+
+// The listing form asks for miles; the API stores whole metres.
+export const milesToMetres = (miles) => String(Math.round(Number(miles) * METRES_PER_MILE));
+export const metresToMiles = (metres) =>
+  metres === null || metres === undefined ? "" : Number((metres / METRES_PER_MILE).toFixed(2));
 
 const dollars = new Intl.NumberFormat("en-US", {
   style: "currency",

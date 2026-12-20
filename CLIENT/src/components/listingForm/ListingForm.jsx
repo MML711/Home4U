@@ -5,6 +5,7 @@ import "react-quill-new/dist/quill.snow.css";
 import UploadWidget from "../uploadWidget/UploadWidget";
 import { CLOUDINARY } from "../../lib/config";
 import { errorMessage } from "../../lib/apiRequest";
+import { metresToMiles, milesToMetres } from "../../lib/format";
 
 // As in API/lib/listing.js, which checks everything again.
 const MAX_PHOTOS = 10;
@@ -47,6 +48,14 @@ function ListingForm({ title, submitLabel, listing, onSubmit }) {
     // Numbers go as typed: the API reads "3" as 3, and an empty optional
     // field as "not given".
     const inputs = Object.fromEntries(new FormData(e.target));
+    // Distances are typed in miles and sent in metres. One left as the
+    // form showed it keeps its exact metres (the miles shown are rounded).
+    const metres = (name) => {
+      const miles = inputs[name];
+      if (miles === "") return "";
+      if (miles === String(metresToMiles(detail[name]))) return String(detail[name]);
+      return milesToMetres(miles);
+    };
     setIsSending(true);
     try {
       await onSubmit({
@@ -69,9 +78,9 @@ function ListingForm({ title, submitLabel, listing, onSubmit }) {
           pet: inputs.pet,
           income: inputs.income,
           size: inputs.size,
-          school: inputs.school,
-          bus: inputs.bus,
-          restaurant: inputs.restaurant,
+          school: metres("school"),
+          bus: metres("bus"),
+          restaurant: metres("restaurant"),
         },
       });
     } catch (err) {
@@ -166,16 +175,16 @@ function ListingForm({ title, submitLabel, listing, onSubmit }) {
             <input id="size" name="size" type="number" min={0} max={1000000} step={1} placeholder="Optional" defaultValue={detail.size ?? ""} />
           </div>
           <div className="item">
-            <label htmlFor="school">School (metres away)</label>
-            <input id="school" name="school" type="number" min={0} max={100000} step={1} placeholder="Optional" defaultValue={detail.school ?? ""} />
+            <label htmlFor="school">School (miles away)</label>
+            <input id="school" name="school" type="number" min={0} max={60} step="any" placeholder="Optional" defaultValue={metresToMiles(detail.school)} />
           </div>
           <div className="item">
-            <label htmlFor="bus">Bus stop (metres away)</label>
-            <input id="bus" name="bus" type="number" min={0} max={100000} step={1} placeholder="Optional" defaultValue={detail.bus ?? ""} />
+            <label htmlFor="bus">Bus stop (miles away)</label>
+            <input id="bus" name="bus" type="number" min={0} max={60} step="any" placeholder="Optional" defaultValue={metresToMiles(detail.bus)} />
           </div>
           <div className="item">
-            <label htmlFor="restaurant">Restaurant (metres away)</label>
-            <input id="restaurant" name="restaurant" type="number" min={0} max={100000} step={1} placeholder="Optional" defaultValue={detail.restaurant ?? ""} />
+            <label htmlFor="restaurant">Restaurant (miles away)</label>
+            <input id="restaurant" name="restaurant" type="number" min={0} max={60} step="any" placeholder="Optional" defaultValue={metresToMiles(detail.restaurant)} />
           </div>
           <div className="submit">
             <button className="sendButton" disabled={isSending}>
