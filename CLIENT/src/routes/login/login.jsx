@@ -1,16 +1,20 @@
 import "./login.scss";
 import { useContext, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import apiRequest from "../../lib/apiRequest";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import apiRequest, { errorMessage } from "../../lib/apiRequest";
 import { AuthContext } from "../../context/AuthContext";
 
 function Login() {
     const [error, setError] = useState("");
     const [isLoading, setIsLoading] = useState(false);
 
-    const {updateUser} = useContext(AuthContext);
+    const {updateUser, notice} = useContext(AuthContext);
 
     const navigate = useNavigate();
+    const location = useLocation();
+    // Where to go afterwards: the page that asked you to sign in, or home.
+    const from = location.state?.from || "/";
+    const registered = location.state?.registered;
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -30,10 +34,9 @@ function Login() {
 
             updateUser(res.data);
 
-            navigate("/");
+            navigate(from, { replace: true });
         } catch (err) {
-            console.log(err);
-            setError(err.response.data.message);
+            setError(errorMessage(err, "Couldn't sign you in. Please try again."));
         } finally {
             setIsLoading(false);
         }
@@ -44,10 +47,18 @@ function Login() {
             <div className="formContainer">
                 <form onSubmit={handleSubmit}>
                     <h1>Welcome back</h1>
-                    <input name="username" required minLength={3} maxLength={20} type="text" placeholder="Username" />
-                    <input name="password" required type="password" placeholder="Password" />
-                    <button disabled={isLoading}>Login</button>
-                    {error && <span>{error}</span>}
+                    {registered && <p className="notice" role="status">Your account is ready. Sign in to continue.</p>}
+                    {!registered && notice && <p className="notice" role="status">{notice}</p>}
+                    <div className="field">
+                        <label htmlFor="username">Username</label>
+                        <input id="username" name="username" required minLength={3} maxLength={20} type="text" autoComplete="username" />
+                    </div>
+                    <div className="field">
+                        <label htmlFor="password">Password</label>
+                        <input id="password" name="password" required type="password" autoComplete="current-password" />
+                    </div>
+                    <button disabled={isLoading}>{isLoading ? "Signing in..." : "Sign in"}</button>
+                    {error && <p className="error" role="alert">{error}</p>}
                     <Link to="/register">{"Don't"} have an account?</Link>
                 </form>
             </div>

@@ -43,13 +43,19 @@
                             display: flex;
                             align-items: center;
                             gap: 5px;
-                            color: #888;
+                            color: #666;
                             font-size: 14px;
 
                             img {
                                 width: 16px;
                                 height: 16px;
                             }
+                        }
+
+                        .priceRow {
+                            display: flex;
+                            align-items: center;
+                            gap: 10px;
                         }
 
                         .price {
@@ -178,6 +184,10 @@
             .mapContainer {
                 width: 100%;
                 height: 200px;
+            }
+
+            .error {
+                color: #c62828;
             }
 
             .buttons {

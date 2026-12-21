@@ -1,0 +1,222 @@
+import "./listingForm.scss";
+import { useEffect, useRef, useState } from "react";
+import ReactQuill from "react-quill-new";
+import "react-quill-new/dist/quill.snow.css";
+import UploadWidget from "../uploadWidget/UploadWidget";
+import { errorMessage } from "../../lib/apiRequest";
+import { metresToMiles, milesToMetres } from "../../lib/format";
+
+// As in API/lib/listing.js, which checks everything again.
+const MAX_PHOTOS = 10;
+
+// The editor's "empty" is "<p><br></p>".
+const isEmptyHtml = (html) => html.replace(/<[^>]*>/g, "").trim() === "";
+
+// The form for a new listing, or for editing one (pass `listing`).
+// onSubmit gets { postData, postDetail } as the API expects them; if it
+// throws, the form shows why.
+function ListingForm({ title, submitLabel, listing, onSubmit }) {
+  const detail = listing?.postDetail ?? {};
+  const [desc, setDesc] = useState(detail.desc ?? "");
+  const [images, setImages] = useState(listing?.images ?? []);
+  const [error, setError] = useState("");
+  const [isSending, setIsSending] = useState(false);
+
+  // Quill's editor and its "Normal" style picker have no names for screen
+  // readers; give them some.
+  const quillRef = useRef(null);
+  useEffect(() => {
+    const quill = quillRef.current?.getEditor();
+    if (!quill) return;
+    quill.root.setAttribute("aria-labelledby", "desc-label");
+    const toolbar = quill.getModule("toolbar")?.container;
+    toolbar?.querySelectorAll(".ql-picker-label").forEach((el) => el.setAttribute("aria-label", "Text style"));
+  }, []);
+
+  const addImage = (url) =>
+    setImages((prev) => (prev.length < MAX_PHOTOS ? [...prev, url] : prev));
+  const removeImage = (index) =>
+    setImages((prev) => prev.filter((_, i) => i !== index));
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    if (isEmptyHtml(desc)) return setError("Add a description.");
+    if (images.length === 0) return setError("Add at least one photo.");
+
+    // Numbers go as typed: the API reads "3" as 3, and an empty optional
+    // field as "not given".
+    const inputs = Object.fromEntries(new FormData(e.target));
+    // Distances are typed in miles and sent in metres. One left as the
+    // form showed it keeps its exact metres (the miles shown are rounded).
+    const metres = (name) => {
+      const miles = inputs[name];
+      if (miles === "") return "";
+      if (miles === String(metresToMiles(detail[name]))) return String(detail[name]);
+      return milesToMetres(miles);
+    };
+    setIsSending(true);
+    try {
+      await onSubmit({
+        postData: {
+          title: inputs.title,
+          price: inputs.price,
+          address: inputs.address,
+          city: inputs.city,
+          bedroom: inputs.bedroom,
+          bathroom: inputs.bathroom,
+          type: inputs.type,
+          property: inputs.property,
+          latitude: inputs.latitude,
+          longitude: inputs.longitude,
+          images,
+        },
+        postDetail: {
+          desc,
+          utilities: inputs.utilities,
+          pet: inputs.pet,
+          income: inputs.income,
+          size: inputs.size,
+          school: metres("school"),
+          bus: metres("bus"),
+          restaurant: metres("restaurant"),
+        },
+      });
+    } catch (err) {
+      setError(errorMessage(err, "Couldn't save the listing. Please try again."));
+      setIsSending(false);
+    }
+  };
+
+  return (
+    <div className="listingForm">
+      <div className="formContainer">
+        <h1>{title}</h1>
+        <form onSubmit={handleSubmit}>
+          <div className="item">
+            <label htmlFor="title">Title</label>
+            <input id="title" name="title" type="text" required maxLength={120} defaultValue={listing?.title} />
+          </div>
+          <div className="item">
+            <label htmlFor="price">Price ($)</label>
+            <input id="price" name="price" type="number" required min={0} max={100000000} step={1} defaultValue={listing?.price} aria-describedby="price-hint" />
+            <small id="price-hint">For rent: the monthly rent.</small>
+          </div>
+          <div className="item">
+            <label htmlFor="address">Address</label>
+            <input id="address" name="address" type="text" required maxLength={200} defaultValue={listing?.address} />
+          </div>
+          <div className="item description" role="group" aria-labelledby="desc-label">
+            <span className="label" id="desc-label">Description</span>
+            <ReactQuill ref={quillRef} theme="snow" onChange={setDesc} value={desc} />
+          </div>
+          <div className="item">
+            <label htmlFor="city">City</label>
+            <input id="city" name="city" type="text" required maxLength={100} defaultValue={listing?.city} />
+          </div>
+          <div className="item">
+            <label htmlFor="bedroom">Bedrooms</label>
+            <input id="bedroom" name="bedroom" type="number" required min={0} max={50} step={1} defaultValue={listing?.bedroom} />
+          </div>
+          <div className="item">
+            <label htmlFor="bathroom">Bathrooms</label>
+            <input id="bathroom" name="bathroom" type="number" required min={0} max={50} step={1} defaultValue={listing?.bathroom} />
+          </div>
+          <div className="item">
+            <label htmlFor="latitude">Latitude</label>
+            <input id="latitude" name="latitude" type="number" required min={-90} max={90} step="any" defaultValue={listing?.latitude} aria-describedby="coords-hint" />
+          </div>
+          <div className="item">
+            <label htmlFor="longitude">Longitude</label>
+            <input id="longitude" name="longitude" type="number" required min={-180} max={180} step="any" defaultValue={listing?.longitude} aria-describedby="coords-hint" />
+          </div>
+          <div className="item">
+            <label htmlFor="type">Type</label>
+            <select id="type" name="type" defaultValue={listing?.type ?? "rent"}>
+              <option value="rent">For rent</option>
+              <option value="buy">For sale</option>
+            </select>
+          </div>
+          <p className="hint" id="coords-hint">
+            Where the pin goes on the map, e.g. 51.5413 and -0.1462. Right-click
+            the place on an online map to copy its coordinates.
+          </p>
+          <div className="item">
+            <label htmlFor="property">Property</label>
+            <select id="property" name="property" defaultValue={listing?.property ?? "apartment"}>
+              <option value="apartment">Apartment</option>
+              <option value="house">House</option>
+              <option value="condo">Condo</option>
+              <option value="land">Land</option>
+            </select>
+          </div>
+          <div className="item">
+            <label htmlFor="utilities">Utilities</label>
+            <select id="utilities" name="utilities" defaultValue={detail.utilities ?? "owner"}>
+              <option value="owner">Owner is responsible</option>
+              <option value="tenant">Tenant is responsible</option>
+              <option value="shared">Shared</option>
+            </select>
+          </div>
+          <div className="item">
+            <label htmlFor="pet">Pets</label>
+            <select id="pet" name="pet" defaultValue={detail.pet ?? "allowed"}>
+              <option value="allowed">Allowed</option>
+              <option value="not-allowed">Not allowed</option>
+            </select>
+          </div>
+          <div className="item">
+            <label htmlFor="income">Income policy</label>
+            <input id="income" name="income" type="text" maxLength={200} placeholder="Optional" defaultValue={detail.income ?? ""} />
+          </div>
+          <div className="item">
+            <label htmlFor="size">Total size (sqft)</label>
+            <input id="size" name="size" type="number" min={0} max={1000000} step={1} placeholder="Optional" defaultValue={detail.size ?? ""} />
+          </div>
+          <div className="item">
+            <label htmlFor="school">School (miles away)</label>
+            <input id="school" name="school" type="number" min={0} max={60} step="any" placeholder="Optional" defaultValue={metresToMiles(detail.school)} />
+          </div>
+          <div className="item">
+            <label htmlFor="bus">Bus stop (miles away)</label>
+            <input id="bus" name="bus" type="number" min={0} max={60} step="any" placeholder="Optional" defaultValue={metresToMiles(detail.bus)} />
+          </div>
+          <div className="item">
+            <label htmlFor="restaurant">Restaurant (miles away)</label>
+            <input id="restaurant" name="restaurant" type="number" min={0} max={60} step="any" placeholder="Optional" defaultValue={metresToMiles(detail.restaurant)} />
+          </div>
+          <div className="submit">
+            <button className="sendButton" disabled={isSending}>
+              {isSending ? "Saving..." : submitLabel}
+            </button>
+            {error && <p className="error" role="alert">{error}</p>}
+          </div>
+        </form>
+      </div>
+      <div className="sideContainer">
+        <h2>Photos</h2>
+        <p>
+          {images.length} of {MAX_PHOTOS}. The first one is shown on the
+          listing&apos;s card.
+        </p>
+        <div className="photos">
+          {images.map((image, index) => (
+            <div className="photo" key={image + index}>
+              <img src={image} alt={`Photo ${index + 1}`} />
+              <button type="button" onClick={() => removeImage(index)} aria-label={`Remove photo ${index + 1}`}>
+                Remove
+              </button>
+            </div>
+          ))}
+        </div>
+        <UploadWidget
+          options={{ multiple: true, maxFiles: MAX_PHOTOS, folder: "posts" }}
+          onUpload={addImage}
+          disabled={images.length >= MAX_PHOTOS}
+        />
+      </div>
+    </div>
+  );
+}
+
+export default ListingForm;

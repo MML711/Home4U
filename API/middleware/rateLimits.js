@@ -45,3 +45,14 @@ const passwordChange = failureLimit({
 
 export const passwordChangeLimit = (req, res, next) =>
   req.body?.password ? passwordChange(req, res, next) : next();
+
+// Upload signatures, per account: the widget asks for one per photo, and a
+// listing has at most 10.
+export const uploadLimit = rateLimit({
+  windowMs: WINDOW_MS,
+  limit: 100,
+  keyGenerator: (req) => req.userId,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { message: "Too many uploads. Please wait 15 minutes and try again." },
+});

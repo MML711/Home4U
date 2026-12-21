@@ -34,11 +34,20 @@
                     font-weight: 300;
                 }
 
-                button {
+                .button {
                     padding: 12px 24px;
                     background-color: #fece51;
                     cursor: pointer;
                     border: none;
+                }
+            }
+
+            .empty {
+                color: #555;
+
+                a {
+                    font-weight: bold;
+                    border-bottom: 2px solid #fece51;
                 }
             }
 
@@ -68,6 +77,10 @@
                     height: 40px;
                     border-radius: 50%;
                     object-fit: cover;
+                }
+
+                .error {
+                    color: #c62828;
                 }
             }
         }

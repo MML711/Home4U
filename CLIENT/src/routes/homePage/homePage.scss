@@ -1,26 +1,40 @@
 @use "../../responsive.scss" as *;
 
+// The page scrolls: the search fills the first screen, the latest
+// listings come below it.
 .homePage {
-    display: flex;
     height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    .hero {
+        display: flex;
+        min-height: 100%;
+    }
 
     .textContainer {
         flex: 3;
 
         .wrapper {
             padding-right: 100px;
+            padding-bottom: 30px;
             display: flex;
             flex-direction: column;
             justify-content: center;
-            gap: 50px;
+            gap: 40px;
             height: 100%;
 
+            @include lg {
+                gap: 30px;
+            }
+
             @include md {
-                padding: 0;
+                padding: 0 0 30px;
             }
 
             @include sm {
                 justify-content: flex-start;
+                gap: 24px;
             }
 
             .title {
@@ -29,27 +43,62 @@
                 @include lg {
                     font-size: 48px;
                 }
+
+                @include sm {
+                    font-size: 36px;
+                }
+            }
+
+            p {
+                font-size: 18px;
+                line-height: 1.5;
+                color: #444;
+            }
+
+            .browseAll {
+                width: max-content;
+                padding: 12px 20px;
+                border: 1px solid #222;
+                border-radius: 5px;
+                font-weight: bold;
+                transition: background-color 0.2s ease;
+
+                &:hover {
+                    background-color: #fcf5f3;
+                }
             }
 
             .boxes {
                 display: flex;
                 justify-content: space-between;
-                
-                @include sm {
-                    display: none;
+                gap: 20px;
+
+                .box {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 4px;
                 }
 
-                h1 {
+                .number {
                     font-size: 36px;
+                    font-weight: bold;
 
                     @include lg {
                         font-size: 32px;
                     }
+
+                    @include sm {
+                        font-size: 24px;
+                    }
                 }
-                
-                h2 {
+
+                .label {
                     font-size: 20px;
                     font-weight: 300;
+
+                    @include sm {
+                        font-size: 14px;
+                    }
                 }
             }
         }
@@ -73,6 +122,85 @@
 
             @include lg {
                 width: 105%;
+            }
+        }
+    }
+
+    .latest {
+        padding: 50px 0 60px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+
+        .heading {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 20px;
+
+            h2 {
+                font-size: 28px;
+                font-weight: 300;
+            }
+
+            a {
+                font-weight: bold;
+                border-bottom: 2px solid #fece51;
+            }
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 24px;
+        }
+
+        .latestCard {
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: box-shadow 0.2s ease;
+
+            &:hover {
+                box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+            }
+
+            img {
+                width: 100%;
+                height: 170px;
+                object-fit: cover;
+            }
+
+            .text {
+                padding: 14px;
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+
+                .priceRow {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 10px;
+                }
+
+                .price {
+                    font-size: 18px;
+                    font-weight: bold;
+                }
+
+                h3 {
+                    font-size: 16px;
+                    font-weight: 600;
+                    color: #333;
+                }
+
+                p {
+                    font-size: 14px;
+                    color: #555;
+                }
             }
         }
     }

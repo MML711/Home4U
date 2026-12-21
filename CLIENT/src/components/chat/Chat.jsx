@@ -2,13 +2,14 @@ import "./chat.scss";
 import { useContext, useEffect, useRef, useState } from "react";
 import { AuthContext } from "../../context/AuthContext";
 import { SocketContext } from "../../context/SocketContext";
-import apiRequest from "../../lib/apiRequest";
+import apiRequest, { errorMessage } from "../../lib/apiRequest";
 import { format } from "timeago.js";
 import { useLocation } from "react-router-dom";
 import { useNotificationStore } from "../../lib/notificationStore";
 
 function Chat({ chats }) {
   const [chat, setChat] = useState(null);
+  const [error, setError] = useState("");
   const { currentUser } = useContext(AuthContext);
   const { socket } = useContext(SocketContext);
 
@@ -29,11 +30,12 @@ function Chat({ chats }) {
   };
 
   const handleOpenChat = async (id, receiver) => {
+    setError("");
     try {
       const res = await apiRequest("/chats/" + id);
       showChat(res.data, receiver);
     } catch (err) {
-      console.log(err);
+      setError(errorMessage(err, "Couldn't open this conversation. Please try again."));
     }
   };
 
@@ -47,7 +49,7 @@ function Chat({ chats }) {
     let current = true; // ignore the answer if the page has moved on
     apiRequest("/chats/" + target.id)
       .then((res) => current && showChat(res.data, target.receiver))
-      .catch((err) => console.log(err));
+      .catch((err) => current && setError(errorMessage(err, "Couldn't open this conversation. Please try again.")));
     return () => {
       current = false;
     };
@@ -61,15 +63,16 @@ function Chat({ chats }) {
     const formData = new FormData(e.target);
     const text = formData.get("text");
 
-    if (!text) return;
+    if (!text.trim()) return;
 
+    setError("");
     try {
       const res = await apiRequest.post("/messages/" + chat.id, { text });
       setChat((prev) => ({...prev, messages: [...prev.messages, res.data]}))
       e.target.reset();
     } catch (err) {
-      console.log(err);
-      
+      // The text stays in the box, so it can be sent again.
+      setError(errorMessage(err, "Couldn't send your message. Please try again."));
     }
   }
 
@@ -100,22 +103,31 @@ function Chat({ chats }) {
     <div className="chat">
       <div className="messages">
         <h1>Messages</h1>
-        {chats.map((c) => (
-          <div
-            className="message"
-            key={c.id}
-            style={{
-              backgroundColor: c.seenBy.includes(currentUser.id) || chat?.id === c.id
-                ? "white"
-                : "#fecd514e",
-            }}
-            onClick={() => handleOpenChat(c.id, c.receiver)}
-          >
-            <img src={c.receiver.avatar || "/noavatar.jpg"} alt="" />
-            <span>{c.receiver.username}</span>
-            <p>{c.lastMessage}</p>
-          </div>
-        ))}
+        {chats.length === 0 && (
+          <p className="empty">
+            No messages yet. To talk to an owner, open their listing and
+            press &quot;Send a Message&quot;.
+          </p>
+        )}
+        {error && !chat && <p className="error" role="alert">{error}</p>}
+        {chats.map((c) => {
+          const unread = !c.seenBy.includes(currentUser.id) && chat?.id !== c.id;
+          return (
+            <button
+              type="button"
+              className="message"
+              key={c.id}
+              style={{ backgroundColor: unread ? "#fecd514e" : "white" }}
+              aria-current={chat?.id === c.id ? "true" : undefined}
+              onClick={() => handleOpenChat(c.id, c.receiver)}
+            >
+              <img src={c.receiver.avatar || "/noavatar.jpg"} alt="" />
+              <span>{c.receiver.username}</span>
+              {unread && <span className="visuallyHidden">(unread)</span>}
+              <p>{c.lastMessage}</p>
+            </button>
+          );
+        })}
       </div>
       {chat && (
         <div className="chatBox">
@@ -124,11 +136,16 @@ function Chat({ chats }) {
               <img src={chat.receiver.avatar || "/noavatar.jpg"} alt="" />
               {chat.receiver.username}
             </div>
-            <span className="close" onClick={() => setChat(null)}>
-              X
-            </span>
+            <button type="button" className="close" onClick={() => setChat(null)} aria-label="Close conversation">
+              ×
+            </button>
           </div>
-          <div className="center">
+          <div
+            className="center"
+            role="log"
+            aria-label={`Conversation with ${chat.receiver.username}`}
+            tabIndex={0}
+          >
             {chat.messages.map((message) => (
               <div
                 className="chatMessage"
@@ -148,8 +165,19 @@ function Chat({ chats }) {
             ))}
             <div ref={messageEndRef}></div>
           </div>
+          {error && <p className="error" role="alert">{error}</p>}
           <form onSubmit={handleSubmit} className="bottom">
-            <textarea name="text"></textarea>
+            <textarea
+              name="text"
+              aria-label="Your message"
+              placeholder="Write a message. Enter sends, Shift+Enter starts a new line."
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  e.currentTarget.form.requestSubmit();
+                }
+              }}
+            ></textarea>
             <button>Send</button>
           </form>
         </div>

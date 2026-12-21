@@ -1,19 +1,21 @@
 import "./profileUpdatePage.scss";
 import { useContext, useState } from "react";
 import { AuthContext } from "../../context/AuthContext";
-import apiRequest from "../../lib/apiRequest";
+import apiRequest, { errorMessage } from "../../lib/apiRequest";
 import { useNavigate } from "react-router-dom";
 import UploadWidget from "../../components/uploadWidget/UploadWidget";
 
 function ProfileUpdatePage() {
   const [error, setError] = useState("");
   const { currentUser, updateUser } = useContext(AuthContext);
-  const [avatar, setAvatar] = useState([]);
+  // The link of a newly uploaded photo; the latest upload wins.
+  const [avatar, setAvatar] = useState(null);
 
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
 
     const formData = new FormData(e.target);
 
@@ -25,15 +27,14 @@ function ProfileUpdatePage() {
         email,
         password,
         currentPassword,
-        avatar: avatar[0],
+        avatar,
       });
 
       updateUser(res.data);
       navigate("/profile");
 
     } catch (err) {
-      console.log(err);
-      setError(err.response?.data?.message ?? "Couldn't update your profile");
+      setError(errorMessage(err, "Couldn't update your profile. Please try again."));
     }
   };
 
@@ -81,23 +82,19 @@ function ProfileUpdatePage() {
             />
           </div>
           <button>Update</button>
-          {error && <span>{error}</span>}
+          {error && <p className="error" role="alert">{error}</p>}
         </form>
       </div>
       <div className="sideContainer">
         <img
-          src={avatar[0] || currentUser.avatar || "/noavatar.jpg"}
-          alt=""
+          src={avatar || currentUser.avatar || "/noavatar.jpg"}
+          alt="Your profile photo"
           className="avatar"
         />
-        <UploadWidget uwConfig={{
-          cloudName: "dhgtitrl5",
-          uploadPreset: "real-estate",
-          multiple: false,
-          maxImageFileSize: 2000000,
-          folder: "avatars",
-        }}
-        setState={setAvatar}
+        <UploadWidget
+          options={{ multiple: false, maxImageFileSize: 2000000, folder: "avatars" }}
+          onUpload={setAvatar}
+          label="Upload a photo"
         />
       </div>
     </div>

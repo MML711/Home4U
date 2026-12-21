@@ -1,113 +1,91 @@
-import { useState } from "react";
 import "./filter.scss";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { listUrl } from "../../lib/search";
 
+// The search form on the list page. Its fields start from the address, and
+// the list page gives it a new key when the address changes, so they reset.
 function Filter() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [query, setQuery] = useState({
-    type: searchParams.get("type") || "",
-    city: searchParams.get("city") || "",
-    property: searchParams.get("property") || "",
-    minPrice: searchParams.get("minPrice") || 0,
-    maxPrice: searchParams.get("maxPrice") || 10000000,
-    bedroom: searchParams.get("bedroom") || 1,
-  });
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const current = (key) => searchParams.get(key) ?? "";
 
-  const handleChange = (e) => {
-    setQuery({
-      ...query,
-      [e.target.name]: e.target.value,
-    });
-  };
-
-  const handleFilter = () => {
-    setSearchParams(query);
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    navigate(listUrl(Object.fromEntries(new FormData(e.target))));
   };
 
   return (
     <div className="filter">
-      <h1>
-        Search results for <b>{searchParams.get("city")}</b>
-      </h1>
-      <div className="top">
-        <div className="item">
-          <label htmlFor="city">Location</label>
-          <input
-            type="text"
-            id="city"
-            name="city"
-            placeholder="City Location"
-            onChange={handleChange}
-            defaultValue={query.city}
-          />
+      <form onSubmit={handleSubmit} role="search" aria-label="Filter homes">
+        <div className="top">
+          <div className="item">
+            <label htmlFor="city">Location</label>
+            <input
+              type="text"
+              id="city"
+              name="city"
+              placeholder="City"
+              defaultValue={current("city")}
+            />
+          </div>
         </div>
-      </div>
-      <div className="bottom">
-        <div className="item">
-          <label htmlFor="type">Type</label>
-          <select
-            name="type"
-            id="type"
-            onChange={handleChange}
-            defaultValue={query.type}
-          >
-            <option value="">any</option>
-            <option value="buy">Buy</option>
-            <option value="rent">Rent</option>
-          </select>
+        <div className="bottom">
+          <div className="item">
+            <label htmlFor="type">Type</label>
+            <select name="type" id="type" defaultValue={current("type")}>
+              <option value="">Any</option>
+              <option value="buy">For sale</option>
+              <option value="rent">For rent</option>
+            </select>
+          </div>
+          <div className="item">
+            <label htmlFor="property">Property</label>
+            <select name="property" id="property" defaultValue={current("property")}>
+              <option value="">Any</option>
+              <option value="apartment">Apartment</option>
+              <option value="house">House</option>
+              <option value="condo">Condo</option>
+              <option value="land">Land</option>
+            </select>
+          </div>
+          <div className="item">
+            <label htmlFor="minPrice">Min Price</label>
+            <input
+              type="number"
+              id="minPrice"
+              name="minPrice"
+              min={0}
+              max={100000000}
+              placeholder="Any"
+              defaultValue={current("minPrice")}
+            />
+          </div>
+          <div className="item">
+            <label htmlFor="maxPrice">Max Price</label>
+            <input
+              type="number"
+              id="maxPrice"
+              name="maxPrice"
+              min={0}
+              max={100000000}
+              placeholder="Any"
+              defaultValue={current("maxPrice")}
+            />
+          </div>
+          <div className="item">
+            <label htmlFor="bedroom">Bedrooms</label>
+            <select name="bedroom" id="bedroom" defaultValue={current("bedroom")}>
+              <option value="">Any</option>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <option key={n} value={n}>{n}+</option>
+              ))}
+            </select>
+          </div>
+          <button type="submit" aria-label="Search">
+            <img src="/search.png" alt="" />
+          </button>
         </div>
-        <div className="item">
-          <label htmlFor="property">Property</label>
-          <select
-            name="property"
-            id="property"
-            onChange={handleChange}
-            defaultValue={query.property}
-          >
-            <option value="">any</option>
-            <option value="apartment">Apartment</option>
-            <option value="house">House</option>
-            <option value="condominium">Condominium</option>
-            <option value="land">Land</option>
-          </select>
-        </div>
-        <div className="item">
-          <label htmlFor="minPrice">Min Price</label>
-          <input
-            type="number"
-            id="minPrice"
-            name="minPrice"
-            placeholder="any"
-            onChange={handleChange}
-            defaultValue={query.minPrice}
-          />
-        </div>
-        <div className="item">
-          <label htmlFor="maxPrice">Max Price</label>
-          <input
-            type="text"
-            id="maxPrice"
-            name="maxPrice"
-            placeholder="any"
-            onChange={handleChange}
-            defaultValue={query.maxPrice}
-          />
-        </div>
-        <div className="item">
-          <label htmlFor="bedroom">Bedroom</label>
-          <input
-            type="text"
-            id="bedroom"
-            name="bedroom"
-            placeholder="any"
-            onChange={handleChange}
-            defaultValue={query.bedroom}
-          />
-        </div>
-        <button onClick={handleFilter}>
-          <img src="/search.png" alt="" />
-        </button>
-      </div>
+      </form>
     </div>
   );
 }

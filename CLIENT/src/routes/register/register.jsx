@@ -1,7 +1,7 @@
 import "./register.scss";
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
-import apiRequest from "../../lib/apiRequest";
+import apiRequest, { errorMessage } from "../../lib/apiRequest";
 
 function Register() {
     const [error, setError] = useState("");
@@ -27,26 +27,54 @@ function Register() {
                 password,
             });
 
-            navigate("/login");
+            navigate("/login", { state: { registered: true } });
         } catch (err) {
-            console.log(err);
-            setError(err.response.data.message)
+            setError(errorMessage(err, "Couldn't create your account. Please try again."));
         } finally {
             setIsLoading(false);
         }
     };
 
+    // The same rules as the API's (API/lib/validate.js), checked here first.
     return (
         <div className="register">
         <div className="formContainer">
             <form onSubmit={handleSubmit}>
             <h1>Create an Account</h1>
-            <input name="username" type="text" placeholder="Username" />
-            <input name="email" type="text" placeholder="Email" />
-            <input name="password" type="password" placeholder="Password" />
-            <button disabled={isLoading}>Register</button>
-            {error && <span>{error}</span>}
-            <Link to="/login">Do you have an account?</Link>
+            <div className="field">
+                <label htmlFor="username">Username</label>
+                <input
+                    id="username"
+                    name="username"
+                    type="text"
+                    required
+                    minLength={3}
+                    maxLength={20}
+                    pattern="[A-Za-z0-9._\-]+"
+                    title="3 to 20 letters, numbers, dots, dashes or underscores"
+                    autoComplete="username"
+                />
+            </div>
+            <div className="field">
+                <label htmlFor="email">Email</label>
+                <input id="email" name="email" type="email" required maxLength={254} autoComplete="email" />
+            </div>
+            <div className="field">
+                <label htmlFor="password">Password</label>
+                <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    required
+                    minLength={8}
+                    autoComplete="new-password"
+                    aria-describedby="password-hint"
+                />
+                <small id="password-hint">At least 8 characters.</small>
+            </div>
+            <button disabled={isLoading}>{isLoading ? "Creating your account..." : "Create account"}</button>
+            {error && <p className="error" role="alert">{error}</p>}
+            <Link to="/login">Already have an account?</Link>
             </form>
         </div>
         <div className="imgContainer">

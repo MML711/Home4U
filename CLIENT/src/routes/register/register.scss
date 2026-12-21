@@ -13,9 +13,33 @@
             display: flex;
             flex-direction: column;
             gap: 20px;
+            width: min(360px, 100%);
+
+            .field {
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+
+                label {
+                    font-size: 14px;
+                    font-weight: bold;
+                    color: #333;
+                }
+
+                small {
+                    font-size: 13px;
+                    color: #555;
+                }
+            }
+
+            .notice {
+                padding: 12px 16px;
+                background-color: #fcf5f3;
+                border-left: 4px solid #fece51;
+            }
 
             input {
-                padding: 20px;
+                padding: 16px;
                 border: 1px solid gray;
                 border-radius: 5px;
             }
@@ -35,14 +59,14 @@
                 }
             }
 
-            span {
-                color: rgba(255, 0, 0, 0.591);
+            .error {
+                color: #c62828;
             }
 
             a {
                 font-size: 14px;
-                color: gray;
-                border-bottom: 1px solid gray;
+                color: #555;
+                border-bottom: 1px solid #555;
                 width: max-content;
             }
         }

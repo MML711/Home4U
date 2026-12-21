@@ -1,0 +1,174 @@
+@use "../../responsive.scss" as *;
+
+.listingForm {
+  height: 100%;
+  display: flex;
+
+  @include md {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .formContainer {
+    flex: 3;
+    overflow-y: auto;
+
+    @include md {
+      flex: none;
+      overflow: visible;
+    }
+
+    h1 {
+      margin-top: 30px;
+    }
+
+    form {
+      margin: 30px 50px 100px 0;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+
+      @include md {
+        margin: 30px 0 50px;
+      }
+
+      .item {
+        width: 30%;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+
+        @include sm {
+          width: 100%;
+        }
+
+        label,
+        .label {
+          font-size: 14px;
+          font-weight: bold;
+        }
+
+        input,
+        select {
+          padding: 16px;
+          border-radius: 5px;
+          border: 1px solid gray;
+          font: inherit;
+          background-color: white;
+        }
+
+        small {
+          font-size: 13px;
+          color: #555;
+        }
+
+        &.description {
+          width: 100%;
+
+          // Quill's own style makes the box as tall as the whole editor,
+          // so it would spill over the next row by the toolbar's height.
+          .quill > .ql-container {
+            height: auto;
+
+            > .ql-editor {
+              height: 200px;
+              font-size: 16px;
+            }
+          }
+        }
+      }
+
+      .hint {
+        width: 100%;
+        margin-top: -10px;
+        font-size: 13px;
+        color: #555;
+      }
+
+      .submit {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+
+        .sendButton {
+          padding: 16px 40px;
+          border-radius: 5px;
+          border: none;
+          background-color: teal;
+          color: white;
+          font: inherit;
+          font-weight: bold;
+          cursor: pointer;
+
+          &:disabled {
+            background-color: #6c9c9b;
+            cursor: wait;
+          }
+        }
+
+        .error {
+          color: #c62828;
+        }
+      }
+    }
+  }
+
+  .sideContainer {
+    flex: 2;
+    background-color: #fcf5f3;
+    // No side padding: the panel lines up with the navigation bar's.
+    padding: 30px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+    overflow-y: auto;
+
+    @include md {
+      flex: none;
+      overflow: visible;
+    }
+
+    p {
+      padding: 0 20px;
+      color: #555;
+      text-align: center;
+    }
+
+    .photos {
+      width: 100%;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 12px;
+
+      .photo {
+        position: relative;
+
+        img {
+          width: 100%;
+          height: 110px;
+          object-fit: cover;
+          border-radius: 5px;
+          display: block;
+        }
+
+        button {
+          position: absolute;
+          top: 6px;
+          right: 6px;
+          padding: 4px 8px;
+          border: none;
+          border-radius: 4px;
+          background-color: rgba(0, 0, 0, 0.7);
+          color: white;
+          font-size: 12px;
+          cursor: pointer;
+        }
+      }
+    }
+  }
+}

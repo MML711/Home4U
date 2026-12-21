@@ -9,7 +9,7 @@
             border-bottom: none;
             cursor: pointer;
             background-color: white;
-            text-transform: capitalize;
+            font: inherit;
 
             &.active {
                  background-color: black;
@@ -35,8 +35,10 @@
         height: 64px;
         gap: 5px;
 
+        // Phones: the fields stack, so the form is as tall as they are.
         @include sm {
             flex-direction: column;
+            height: auto;
             border: none;
         }
 
@@ -44,6 +46,7 @@
             border: none;
             padding: 0px 10px;
             width: 200px;
+            font: inherit;
 
             @include lg {
                 padding: 0px 5px;
@@ -73,26 +76,23 @@
             }
         }
 
-        a {
+        button {
             flex: 1;
+            border: none;
+            cursor: pointer;
             background-color: #fece51;
             display: flex;
             align-items: center;
             justify-content: center;
 
-            button {
-                border: none;
-                cursor: pointer;
-                background-color: #fece51;
+            @include sm {
+                flex: none;
+                padding: 14px;
+            }
 
-                @include sm {
-                    padding: 10px;;
-                }
-                
-                img {
-                    width: 24px;
-                    height: 24px;
-                }
+            img {
+                width: 24px;
+                height: 24px;
             }
         }
     }
