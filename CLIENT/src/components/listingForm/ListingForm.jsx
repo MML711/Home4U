@@ -1,5 +1,6 @@
 import "./listingForm.scss";
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
 import UploadWidget from "../uploadWidget/UploadWidget";
@@ -19,8 +20,8 @@ const isEmptyHtml = (html) => plainSpaces(html).replace(/<[^>]*>/g, "").trim() =
 
 // The form for a new listing, or for editing one (pass `listing`).
 // onSubmit gets { postData, postDetail } as the API expects them; if it
-// throws, the form shows why.
-function ListingForm({ title, submitLabel, listing, onSubmit }) {
+// throws, the form shows why. cancelTo: where Cancel goes, if there's one.
+function ListingForm({ title, submitLabel, listing, onSubmit, cancelTo }) {
   const detail = listing?.postDetail ?? {};
   const [desc, setDesc] = useState(detail.desc ?? "");
   const [images, setImages] = useState(listing?.images ?? []);
@@ -236,6 +237,7 @@ function ListingForm({ title, submitLabel, listing, onSubmit }) {
             <button className="sendButton" disabled={isSending}>
               {isSending ? "Saving..." : submitLabel}
             </button>
+            {cancelTo && <Link to={cancelTo} className="cancel">Cancel</Link>}
             {error && <p className="error" role="alert">{error}</p>}
           </div>
         </form>

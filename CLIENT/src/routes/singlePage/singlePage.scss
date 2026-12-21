@@ -247,7 +247,8 @@
             flex-direction: column;
             gap: 10px;
 
-            .message {
+            .message,
+            .edit {
                 @include button-primary;
             }
 

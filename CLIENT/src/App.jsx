@@ -7,6 +7,7 @@ import ProfileUpdatePage from "./routes/profileUpdatePage/profileUpdatePage";
 import Register from "./routes/register/register";
 import SinglePage from "./routes/singlePage/singlePage";
 import NewPostPage from "./routes/newPostPage/newPostPage";
+import EditPostPage from "./routes/editPostPage/editPostPage";
 import ErrorPage, { NotFound } from "./routes/errorPage/ErrorPage";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { homePageLoader, listPageLoader, profilePageLoader, singlePageLoader } from "./lib/loaders";
@@ -33,6 +34,7 @@ const router = createBrowserRouter([
               { path: "profile", loader: profilePageLoader, element: <ProfilePage /> },
               { path: "profile/update", element: <ProfileUpdatePage /> },
               { path: "add", element: <NewPostPage /> },
+              { path: ":id/edit", loader: singlePageLoader, element: <EditPostPage /> },
             ],
           },
           { path: "*", element: <NotFound /> },

@@ -1,13 +1,14 @@
 import "./card.scss";
 import { Link } from "react-router-dom";
-import { Bookmark, MapPin, MessageSquare } from "lucide-react";
+import { Bookmark, MapPin, MessageSquare, Pencil } from "lucide-react";
 import Price from "../price/Price";
 import { plural, TYPE_LABELS } from "../../lib/format";
 import { useListingActions } from "../../lib/useListingActions";
 
 // A listing as a card: its photo, price, title and address, with Save and
-// Message on other people's listings. Anywhere on the card opens the
-// listing. headingLevel: 2 on the list page, 3 under a section's heading.
+// Message on other people's listings and Edit on your own. Anywhere else on
+// the card opens the listing. headingLevel: 2 on the list page, 3 under a
+// section's heading.
 function Card({ item, headingLevel = 2 }) {
   const { saved, isSaving, error, isOwn, toggleSave, messageOwner } = useListingActions(item);
   const Title = `h${headingLevel}`;
@@ -45,7 +46,13 @@ function Card({ item, headingLevel = 2 }) {
           <p className="features">
             {plural(item.bedroom, "bed")} · {plural(item.bathroom, "bath")}
           </p>
-          {!isOwn && (
+          {isOwn ? (
+            <div className="ownActions">
+              <Link to={`/${item.id}/edit`} className="iconButton" aria-label={`Edit ${item.title}`} title="Edit">
+                <Pencil size={18} />
+              </Link>
+            </div>
+          ) : (
             <button
               type="button"
               className="message"

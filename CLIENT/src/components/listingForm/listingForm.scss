@@ -142,6 +142,16 @@
         }
       }
 
+      .cancel {
+        @include button-secondary;
+        min-height: 52px;
+        padding: 0 28px;
+
+        @include sm {
+          flex: 1 1 100%;
+        }
+      }
+
       .error {
         @include error;
       }

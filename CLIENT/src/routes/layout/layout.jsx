@@ -1,5 +1,6 @@
 import "./layout.scss";
 import Navbar from "../../components/navbar/Navbar";
+import Toast from "../../components/toast/Toast";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useContext } from "react";
 import { AuthContext } from "../../context/AuthContext";
@@ -15,6 +16,7 @@ function Layout() {
       <main id="main" className="content" tabIndex={-1}>
         <Outlet />
       </main>
+      <Toast />
     </div>
   );
 }
