@@ -17,13 +17,14 @@ function profileUpdatePage() {
 
     const formData = new FormData(e.target);
 
-    const { username, email, password } = Object.fromEntries(formData);
+    const { username, email, password, currentPassword } = Object.fromEntries(formData);
 
     try {
       const res = await apiRequest.put(`/users/${currentUser.id}`, {
         username,
         email,
         password,
+        currentPassword,
         avatar: avatar[0],
       });
 
@@ -32,7 +33,7 @@ function profileUpdatePage() {
 
     } catch (err) {
       console.log(err);
-      setError(err.response.data.message);
+      setError(err.response?.data?.message ?? "Couldn't update your profile");
     }
   };
 
@@ -60,8 +61,24 @@ function profileUpdatePage() {
             />
           </div>
           <div className="item">
-            <label htmlFor="password">Password</label>
-            <input id="password" name="password" type="password" />
+            <label htmlFor="password">New password</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autoComplete="new-password"
+              placeholder="Leave empty to keep your password"
+            />
+          </div>
+          <div className="item">
+            <label htmlFor="currentPassword">Current password</label>
+            <input
+              id="currentPassword"
+              name="currentPassword"
+              type="password"
+              autoComplete="current-password"
+              placeholder="Needed to set a new password"
+            />
           </div>
           <button>Update</button>
           {error && <span>{error}</span>}

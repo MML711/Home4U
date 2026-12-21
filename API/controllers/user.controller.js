@@ -1,80 +1,69 @@
 import prisma from "../lib/prisma.js";
 import bcrypt from "bcrypt";
+import { checkAvailable, publicUserFields, toPublicUser } from "../lib/users.js";
+import { checkId, HttpError, sendError } from "../lib/http.js";
+import { startSession } from "../lib/session.js";
+import { endLiveSessions } from "../lib/liveChat.js";
+import { checkEmail, checkImageUrl, checkNewPassword, checkUsername } from "../lib/validate.js";
 
-export const getUsers = async (req, res) => {
-  try {
-    const users = await prisma.user.findMany();
-    res.status(200).json(users);
-  } catch (err) {
-    console.log(err);
-    res.status(500).json({ message: "Failed to get users!" });
-  }
-};
-
-export const getUser = async (req, res) => {
-  const id = req.params.id;
-
-  try {
-    const user = await prisma.user.findUnique({ where: { id } });
-    res.status(200).json(user);
-  } catch (err) {
-    console.log(err);
-    res.status(500).json({ message: "Failed to get user!" });
-  }
-};
-
+// Updates only your own username, email, photo and password. Any other field
+// in the request is ignored.
 export const updateUser = async (req, res) => {
   const id = req.params.id;
   const tokenUserId = req.userId;
-  const { password, avatar, ...inputs } = req.body;
+  const { username, email, avatar, password, currentPassword } = req.body;
 
   if (id !== tokenUserId)
     return res.status(403).json({ message: "Not Authorized!" });
 
-  let updatedPassword = null;
-
   try {
+    const data = {};
+    if (username !== undefined) data.username = checkUsername(username);
+    if (email !== undefined) data.email = checkEmail(email);
+    if (avatar) data.avatar = checkImageUrl(avatar, "Photo");
+    await checkAvailable(data, id);
+
+    // A new password needs the current one, and ends every other session,
+    // live chat included (see lib/session.js and lib/liveChat.js); this one
+    // gets a fresh token below.
     if (password) {
-      updatedPassword = await bcrypt.hash(password, 10);
+      const newPassword = checkNewPassword(password);
+      const user = await prisma.user.findUnique({
+        where: { id },
+        select: { password: true, tokenVersion: true },
+      });
+      const currentIsRight =
+        typeof currentPassword === "string" &&
+        (await bcrypt.compare(currentPassword, user.password));
+      if (!currentIsRight) {
+        throw new HttpError(400, "Your current password is incorrect");
+      }
+      data.password = await bcrypt.hash(newPassword, 10);
+      data.tokenVersion = (user.tokenVersion ?? 0) + 1;
     }
 
     const updatedUser = await prisma.user.update({
       where: { id },
-      data: {
-        ...inputs,
-        ...(updatedPassword && { password: updatedPassword }),
-        ...(avatar && { avatar }),
-      },
+      data,
+      select: { ...publicUserFields, tokenVersion: true },
     });
 
-    res.status(200).json(updatedUser);
+    if (password) startSession(res, updatedUser);
+    res.status(200).json(toPublicUser(updatedUser));
+    if (password) endLiveSessions(id);
   } catch (err) {
-    console.log(err);
-    res.status(500).json({ message: "Failed to update users!" });
-  }
-};
-
-export const deleteUser = async (req, res) => {
-  const id = req.params.id;
-  const tokenUserId = req.userId;
-
-  if (id !== tokenUserId)
-    return res.status(403).json({ message: "Not Authorized!" });
-
-  try {
-    await prisma.user.delete({ where: { id } });
-    res.status(200).json({ message: "User deleted" });
-  } catch (err) {
-    console.log(err);
-    res.status(500).json({ message: "Failed to delete users!" });
+    sendError(res, err, "Failed to update users!");
   }
 };
 
 export const savePost = async (req, res) => {
-  const postId = req.body.postId;
   const tokenUserId = req.userId;
 
   try {
+    const postId = checkId(req.body.postId, "listing id");
+    const post = await prisma.post.findUnique({ where: { id: postId }, select: { id: true } });
+    if (!post) throw new HttpError(404, "Listing not found");
+
     const savedPost = await prisma.savedPost.findUnique({
       where: {
         userId_postId: {
@@ -97,8 +86,7 @@ export const savePost = async (req, res) => {
       res.status(200).json({ message: "Post saved" });
     }
   } catch (err) {
-    console.log(err);
-    res.status(500).json({ message: "Failed to save or unsave post!" });
+    sendError(res, err, "Failed to save or unsave post!");
   }
 };
 
@@ -107,19 +95,21 @@ export const profilePosts = async (req, res) => {
   try {
     const userPosts = await prisma.post.findMany({
       where: { userId: tokenUserId },
+      orderBy: { createdAt: "desc" },
     });
 
+    // Most recently saved first.
     const saved = await prisma.savedPost.findMany({
       where: { userId: tokenUserId },
       include: { post: true },
+      orderBy: { createdAt: "desc" },
     });
 
     const savedPosts = saved.map((item) => item.post);
 
     res.status(200).json({ userPosts, savedPosts });
   } catch (err) {
-    console.log(err);
-    res.status(500).json({ message: "Failed to get profile post!" });
+    sendError(res, err, "Failed to get profile post!");
   }
 };
 
@@ -141,8 +131,7 @@ export const getNotificationNumber = async (req, res) => {
 
     res.status(200).json({ number });
   } catch (err) {
-    console.log(err);
-    res.status(500).json({ message: "Failed to get profile post!" });
+    sendError(res, err, "Failed to get notifications!");
   }
 };
 

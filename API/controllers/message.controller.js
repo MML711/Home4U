@@ -1,43 +1,41 @@
 import prisma from "../lib/prisma.js";
+import { findMyChat, setLastMessage } from "../lib/chats.js";
+import { sendError } from "../lib/http.js";
+import { deliverMessage } from "../lib/liveChat.js";
+import { requireText } from "../lib/validate.js";
 
 export const addMessage = async (req, res) => {
   const tokenUserId = req.userId;
-  const chatId = req.params.chatId;
-  const text = req.body.text;
 
   try {
-    const chat = await prisma.chat.findUnique({
-      where: {
-        id: chatId,
-        userIDs: {
-          hasSome: [tokenUserId],
-        },
-      },
-    });
-
-    if (!chat) return res.status(404).json({ message: "Chat not found!" });
+    const text = requireText(req.body.text, "Message", { max: 2000 });
+    const chat = await findMyChat(req.params.chatId, tokenUserId);
 
     const message = await prisma.message.create({
       data: {
         text,
-        chatId,
+        chatId: chat.id,
         userId: tokenUserId,
       },
     });
 
-    await prisma.chat.update({
-      where: {
-        id: chatId,
-      },
-      data: {
-        seenBy: [tokenUserId],
-        lastMessage: text,
-      },
-    });
+    // Then the chat's preview, as a separate write rather than a transaction:
+    // MongoDB cancels a transaction when the other person's page marks the
+    // chat read at the same moment, and a transaction takes five trips to
+    // the database instead of two. If only this fails, the message still
+    // counts, and the next one updates the preview.
+    try {
+      await setLastMessage(chat.id, tokenUserId, text);
+    } catch (err) {
+      console.log(err);
+    }
 
-    res.status(200).json(message);
+    // Live delivery to the other person, if they're online.
+    const receiverId = chat.userIDs.find((id) => id !== tokenUserId);
+    deliverMessage(receiverId, message);
+
+    res.status(201).json(message);
   } catch (err) {
-    console.log(err);
-    res.status(500).json({ message: "Failed to add message!" });
+    sendError(res, err, "Failed to add message!");
   }
 };
