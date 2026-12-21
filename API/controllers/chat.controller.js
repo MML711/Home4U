@@ -1,6 +1,7 @@
 import prisma from "../lib/prisma.js";
 import { findMyChat, markRead } from "../lib/chats.js";
 import { checkId, HttpError, sendError } from "../lib/http.js";
+import { sendUnreadCount } from "../lib/liveChat.js";
 
 export const getChats = async (req, res) => {
   const tokenUserId = req.userId;
@@ -62,7 +63,8 @@ export const getChat = async (req, res) => {
         },
       },
     });
-    await markRead(chat, tokenUserId);
+    // The user's other tabs learn the lower unread count too.
+    if (await markRead(chat, tokenUserId)) sendUnreadCount(tokenUserId);
 
     res.status(200).json(chat);
   } catch (err) {
@@ -111,7 +113,7 @@ export const readChat = async (req, res) => {
 
   try {
     const chat = await findMyChat(req.params.id, tokenUserId);
-    await markRead(chat, tokenUserId);
+    if (await markRead(chat, tokenUserId)) sendUnreadCount(tokenUserId);
     res.status(200).json({ message: "Chat marked as read" });
   } catch (err) {
     sendError(res, err, "Failed to read chat!");
