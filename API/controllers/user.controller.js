@@ -4,6 +4,7 @@ import { checkAvailable, publicUserFields, toPublicUser } from "../lib/users.js"
 import { checkId, HttpError, sendError } from "../lib/http.js";
 import { startSession } from "../lib/session.js";
 import { endLiveSessions } from "../lib/liveChat.js";
+import { unreadCount } from "../lib/chats.js";
 import { checkEmail, checkImageUrl, checkNewPassword, checkUsername } from "../lib/validate.js";
 
 // Updates only your own username, email, photo and password. Any other field
@@ -126,19 +127,7 @@ export const profilePosts = async (req, res) => {
 export const getNotificationNumber = async (req, res) => {
   const tokenUserId = req.userId;
   try {
-    const number = await prisma.chat.count({
-      where: {
-        userIDs: {
-          hasSome: [tokenUserId]
-        },
-        NOT: {
-          seenBy: {
-            hasSome: [tokenUserId],
-          }
-        }
-      }
-    })
-
+    const number = await unreadCount(tokenUserId);
     res.status(200).json({ number });
   } catch (err) {
     sendError(res, err, "Failed to get notifications!");

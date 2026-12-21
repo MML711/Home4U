@@ -33,6 +33,18 @@ export async function markRead(chat, userId) {
   await updateChat(chat.id, { $addToSet: { seenBy: { $oid: userId } } });
 }
 
+// How many of the user's chats have a message they haven't read (the
+// badge). A chat that was started but has no message yet doesn't count.
+export function unreadCount(userId) {
+  return prisma.chat.count({
+    where: {
+      userIDs: { has: userId },
+      NOT: { seenBy: { has: userId } },
+      lastMessage: { not: null },
+    },
+  });
+}
+
 // After a new message: it becomes the chat's preview, and only the sender
 // has read it, so the other person sees the chat as unread.
 export async function setLastMessage(chatId, senderId, text) {
