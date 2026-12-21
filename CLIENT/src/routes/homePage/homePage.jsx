@@ -4,6 +4,7 @@ import { Await, Link, useLoaderData } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import SearchBar from "../../components/searchBar/SearchBar";
 import List from "../../components/list/List";
+import LoadingList from "../../components/list/LoadingList";
 
 // Live numbers from the API; dashes while they load.
 function Counts({ summary }) {
@@ -60,7 +61,7 @@ function HomePage() {
               See all homes <ArrowRight size={16} strokeWidth={2.4} />
             </Link>
           </div>
-          <Suspense fallback={<p>Loading...</p>}>
+          <Suspense fallback={<LoadingList place="latest" count={4} label="Loading the latest listings…" />}>
             <Await
               resolve={latest}
               errorElement={<p>Couldn&apos;t load the latest listings.</p>}
@@ -68,6 +69,7 @@ function HomePage() {
               {(res) => (
                 <List
                   posts={res.data}
+                  place="latest"
                   headingLevel={3}
                   empty={<p>No homes are listed yet.</p>}
                 />
