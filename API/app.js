@@ -1,3 +1,4 @@
+import "./lib/loadEnv.js"; // must stay first: other imports read process.env
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";

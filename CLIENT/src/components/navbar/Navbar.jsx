@@ -1,5 +1,5 @@
 import "./navbar.scss";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
 import { useNotificationStore } from "../../lib/notificationStore";
@@ -12,7 +12,10 @@ function Navbar() {
   const fetch = useNotificationStore(state => state.fetch);
   const number = useNotificationStore(state => state.number);
 
-  if (currentUser) fetch()
+  // Fetch once when the user logs in, not on every render.
+  useEffect(() => {
+    if (currentUser) fetch();
+  }, [currentUser, fetch]);
 
   return (
     <nav>

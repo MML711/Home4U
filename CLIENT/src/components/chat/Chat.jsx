@@ -1,9 +1,11 @@
 import "./chat.scss";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { AuthContext } from "../../context/AuthContext";
 import { SocketContext } from "../../context/SocketContext";
 import apiRequest from "../../lib/apiRequest";
 import { format } from "timeago.js";
+import { useLocation } from "react-router-dom";
+import { useNotificationStore } from "../../lib/notificationStore";
 
 function Chat({ chats }) {
   const [chat, setChat] = useState(null);
@@ -29,6 +31,16 @@ function Chat({ chats }) {
       console.log(err);
     }
   };
+
+  // Open the chat requested by "Send a Message" on a listing page.
+  const location = useLocation();
+  const openChatId = location.state?.openChatId;
+
+  useEffect(() => {
+    const target = chats.find((c) => c.id === openChatId);
+    if (target) handleOpenChat(target.id, target.receiver);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openChatId, chats]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -71,7 +83,7 @@ function Chat({ chats }) {
     }
 
     return () => {
-      socket.off("getMessage");
+      socket?.off("getMessage");
     }
   }, [chat, socket])
 
@@ -86,12 +98,12 @@ function Chat({ chats }) {
             style={{
               backgroundColor: c.seenBy.includes(currentUser.id) || chat?.id === c.id
                 ? "white"
-                : "fecd514e",
+                : "#fecd514e",
             }}
-            onClick={() => handleOpenChat(c.id.c.receiver)}
+            onClick={() => handleOpenChat(c.id, c.receiver)}
           >
             <img src={c.receiver.avatar || "/noavatar.jpg"} alt="" />
-            <span>{c.receiver.user}</span>
+            <span>{c.receiver.username}</span>
             <p>{c.lastMessage}</p>
           </div>
         ))}
@@ -100,8 +112,8 @@ function Chat({ chats }) {
         <div className="chatBox">
           <div className="top">
             <div className="user">
-              <img src={c.receiver.avatar || "/noavatar.jpg"} alt="" />
-              {c.receiver.user}
+              <img src={chat.receiver.avatar || "/noavatar.jpg"} alt="" />
+              {chat.receiver.username}
             </div>
             <span className="close" onClick={() => setChat(null)}>
               X
@@ -113,11 +125,11 @@ function Chat({ chats }) {
                 className="chatMessage"
                 style={{
                   alignSelf:
-                    message.usetId === currentUser.id
+                    message.userId === currentUser.id
                       ? "flex-end"
                       : "flex-start",
                   textAlign:
-                    message.usetId === currentUser.id ? "right" : "left",
+                    message.userId === currentUser.id ? "right" : "left",
                 }}
                 key={message.id}
               >
@@ -125,7 +137,7 @@ function Chat({ chats }) {
                 <span>{format(message.createdAt)}</span>
               </div>
             ))}
-            <div ref="messageEndRef"></div>
+            <div ref={messageEndRef}></div>
           </div>
           <form onSubmit={handleSubmit} className="bottom">
             <textarea name="text"></textarea>
