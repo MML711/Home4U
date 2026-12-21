@@ -2,6 +2,7 @@ import "./profilePage.scss";
 import Chat from "../../components/chat/Chat";
 import List from "../../components/list/List";
 import apiRequest, { errorMessage } from "../../lib/apiRequest";
+import { avatar } from "../../lib/photos";
 import { Await, Link, useLoaderData, useNavigate } from "react-router-dom";
 import { Suspense, useContext, useState } from "react";
 import { LogOut, Pencil, Plus } from "lucide-react";
@@ -35,7 +36,7 @@ function ProfilePage() {
     <div className="profilePage">
       <div className="details">
         <section className="info" aria-labelledby="profile-title">
-          <img src={currentUser.avatar || "/noavatar.jpg"} alt="" />
+          <img {...avatar(currentUser.avatar)} alt="" />
           <div className="who">
             <h1 id="profile-title">{currentUser.username}</h1>
             <p>{currentUser.email}</p>

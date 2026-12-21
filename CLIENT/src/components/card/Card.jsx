@@ -5,6 +5,7 @@ import { Bookmark, MapPin, MessageSquare, Pencil, Trash2 } from "lucide-react";
 import Price from "../price/Price";
 import DeleteListing from "../deleteListing/DeleteListing";
 import { plural, TYPE_LABELS } from "../../lib/format";
+import { photo } from "../../lib/photos";
 import { useListingActions } from "../../lib/useListingActions";
 
 // A listing as a card: its photo, price, title and address, with Save and
@@ -29,7 +30,8 @@ function Card({ item, headingLevel = 2 }) {
   return (
     <article className="card">
       <div className="imageContainer">
-        <img src={item.images[0]} alt="" loading="lazy" />
+        {/* Cards are 240–400px wide, a column wide on small phones. */}
+        <img {...photo(item.images[0], [400, 800], "(max-width: 540px) 100vw, 400px")} alt="" loading="lazy" />
         <span className={`tag ${item.type}`}>{TYPE_LABELS[item.type]}</span>
         {/* Your own listings can't be saved or messaged about. */}
         {!isOwn && (

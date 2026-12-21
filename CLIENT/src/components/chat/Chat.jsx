@@ -6,6 +6,7 @@ import apiRequest, { errorMessage } from "../../lib/apiRequest";
 import { format } from "timeago.js";
 import { useLocation } from "react-router-dom";
 import { useNotificationStore } from "../../lib/notificationStore";
+import { avatar } from "../../lib/photos";
 import { SendHorizontal, X } from "lucide-react";
 
 // The list with one chat changed and moved to the top (its newest message).
@@ -175,7 +176,7 @@ function Chat({ chats }) {
               aria-current={chat?.id === c.id ? "true" : undefined}
               onClick={() => handleOpenChat(c.id, c.receiver)}
             >
-              <img src={c.receiver.avatar || "/noavatar.jpg"} alt="" />
+              <img {...avatar(c.receiver.avatar)} alt="" />
               <span>{c.receiver.username}</span>
               {unread && <span className="visuallyHidden">(unread)</span>}
               <p>{c.lastMessage}</p>
@@ -187,7 +188,7 @@ function Chat({ chats }) {
         <div className="chatBox" ref={chatBoxRef}>
           <div className="top">
             <div className="user">
-              <img src={chat.receiver.avatar || "/noavatar.jpg"} alt="" />
+              <img {...avatar(chat.receiver.avatar)} alt="" />
               {chat.receiver.username}
             </div>
             <button type="button" className="close" onClick={() => setChat(null)} aria-label="Close conversation">

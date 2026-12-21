@@ -7,6 +7,7 @@ import UploadWidget from "../uploadWidget/UploadWidget";
 import { X } from "lucide-react";
 import { errorMessage } from "../../lib/apiRequest";
 import { metresToMiles, milesToMetres } from "../../lib/format";
+import { thumbnail } from "../../lib/photos";
 
 // As in API/lib/listing.js, which checks everything again.
 const MAX_PHOTOS = 10;
@@ -220,7 +221,7 @@ function ListingForm({ title, submitLabel, listing, onSubmit, cancelTo }) {
             <div className="photos">
               {images.map((image, index) => (
                 <div className="photo" key={image + index}>
-                  <img src={image} alt={`Photo ${index + 1}`} />
+                  <img {...thumbnail(image, 500)} alt={`Photo ${index + 1}`} />
                   <button type="button" onClick={() => removeImage(index)} aria-label={`Remove photo ${index + 1}`}>
                     <X size={16} />
                   </button>

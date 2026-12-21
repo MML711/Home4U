@@ -4,6 +4,7 @@ import { Link, NavLink } from "react-router-dom";
 import { House, Menu, X } from "lucide-react";
 import { AuthContext } from "../../context/AuthContext";
 import { useNotificationStore } from "../../lib/notificationStore";
+import { avatar } from "../../lib/photos";
 
 // The pages everyone can go to. "Post a listing" asks you to sign in first
 // if you haven't (see RequireAuth).
@@ -56,7 +57,7 @@ function Navbar() {
       <div className="right">
         {currentUser ? (
           <NavLink to="/profile" className="profile">
-            <img src={currentUser.avatar || "/noavatar.jpg"} alt="" />
+            <img {...avatar(currentUser.avatar)} alt="" />
             <span className="visuallyHidden">Your profile: </span>
             <span className="name">{currentUser.username}</span>
             {unread > 0 && (

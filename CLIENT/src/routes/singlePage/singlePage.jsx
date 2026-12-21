@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { distance, plural, TYPE_LABELS } from "../../lib/format";
 import { useListingActions } from "../../lib/useListingActions";
+import { avatar } from "../../lib/photos";
 
 const UTILITIES = {
   owner: "Owner is responsible",
@@ -150,7 +151,7 @@ function Listing({ post }) {
             <span className={`tag ${post.type}`}>{TYPE_LABELS[post.type]}</span>
           </div>
           <div className="user">
-            <img src={post.user.avatar || "/noavatar.jpg"} alt="" />
+            <img {...avatar(post.user.avatar)} alt="" />
             <div>
               <span className="label">{isOwn ? "Your listing" : "Listed by"}</span>
               <span className="name">{post.user.username}</span>

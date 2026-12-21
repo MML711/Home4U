@@ -2,6 +2,7 @@ import "./profileUpdatePage.scss";
 import { useContext, useState } from "react";
 import { AuthContext } from "../../context/AuthContext";
 import apiRequest, { errorMessage } from "../../lib/apiRequest";
+import { avatar as avatarPhoto } from "../../lib/photos";
 import { Link, useNavigate } from "react-router-dom";
 import UploadWidget from "../../components/uploadWidget/UploadWidget";
 
@@ -44,7 +45,7 @@ function ProfileUpdatePage() {
         <h1>Edit profile</h1>
         <div className="sideContainer">
           <img
-            src={avatar || currentUser.avatar || "/noavatar.jpg"}
+            {...avatarPhoto(avatar || currentUser.avatar)}
             alt="Your profile photo"
             className="avatar"
           />

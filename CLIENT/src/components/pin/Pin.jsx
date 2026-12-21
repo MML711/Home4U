@@ -4,6 +4,7 @@ import { Marker, Popup } from "react-leaflet";
 import { divIcon } from "leaflet";
 import { Link } from "react-router-dom";
 import { formatPrice, plural } from "../../lib/format";
+import { thumbnail } from "../../lib/photos";
 
 const compact = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -37,7 +38,7 @@ function Pin({ item }) {
     <Marker position={[item.latitude, item.longitude]} icon={icon}>
       <Popup>
         <div className="popupContainer">
-          <img src={item.images[0]} alt="" />
+          <img {...thumbnail(item.images[0], 200)} alt="" />
           <div className="textContainer">
             <Link to={`/${item.id}`}>{item.title}</Link>
             <span>{plural(item.bedroom, "bedroom")}</span>
