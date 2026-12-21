@@ -1,0 +1,62 @@
+@use "../../responsive.scss" as *;
+@use "../../theme.scss" as *;
+
+// Centred over the dimmed page. The browser puts a modal dialog above
+// everything, the header included.
+.confirmDialog {
+    width: min(440px, calc(100vw - 32px));
+    // The page's reset (margin: 0) would undo the browser's centring.
+    margin: auto;
+    padding: 24px;
+    border: none;
+    border-radius: var(--radius);
+    background-color: white;
+    color: var(--ink);
+    box-shadow: var(--shadow-float);
+
+    &::backdrop {
+        background-color: rgba(15, 23, 42, 0.55);
+    }
+
+    h2 {
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+    }
+
+    .text {
+        margin-top: 8px;
+        color: var(--text);
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+    }
+
+    .error {
+        @include error;
+        margin-top: 12px;
+    }
+
+    .buttons {
+        margin-top: 24px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+
+        // On phones: full width, the answer on top.
+        @include sm {
+            flex-direction: column-reverse;
+        }
+
+        .cancel {
+            @include button-secondary;
+        }
+
+        .confirm {
+            @include button-danger;
+        }
+
+        [aria-disabled="true"] {
+            cursor: wait;
+        }
+    }
+}

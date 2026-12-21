@@ -1,17 +1,30 @@
 import "./card.scss";
-import { Link } from "react-router-dom";
-import { Bookmark, MapPin, MessageSquare, Pencil } from "lucide-react";
+import { useState } from "react";
+import { Link, useRevalidator } from "react-router-dom";
+import { Bookmark, MapPin, MessageSquare, Pencil, Trash2 } from "lucide-react";
 import Price from "../price/Price";
+import DeleteListing from "../deleteListing/DeleteListing";
 import { plural, TYPE_LABELS } from "../../lib/format";
 import { useListingActions } from "../../lib/useListingActions";
 
 // A listing as a card: its photo, price, title and address, with Save and
-// Message on other people's listings and Edit on your own. Anywhere else on
-// the card opens the listing. headingLevel: 2 on the list page, 3 under a
-// section's heading.
+// Message on other people's listings and Edit and Delete on your own.
+// Anywhere else on the card opens the listing. headingLevel: 2 on the list
+// page, 3 under a section's heading.
 function Card({ item, headingLevel = 2 }) {
   const { saved, isSaving, error, isOwn, toggleSave, messageOwner } = useListingActions(item);
+  const revalidator = useRevalidator();
+  const [isDeleted, setIsDeleted] = useState(false);
   const Title = `h${headingLevel}`;
+
+  // The card goes at once, and the page's lists and counts load again. The
+  // keyboard moves to the page, as its Delete button goes with the card.
+  const afterDelete = () => {
+    document.getElementById("main")?.focus({ preventScroll: true });
+    setIsDeleted(true);
+    revalidator.revalidate();
+  };
+  if (isDeleted) return null;
 
   return (
     <article className="card">
@@ -51,6 +64,15 @@ function Card({ item, headingLevel = 2 }) {
               <Link to={`/${item.id}/edit`} className="iconButton" aria-label={`Edit ${item.title}`} title="Edit">
                 <Pencil size={18} />
               </Link>
+              <DeleteListing
+                post={item}
+                onDeleted={afterDelete}
+                className="iconButton delete"
+                aria-label={`Delete ${item.title}`}
+                title="Delete"
+              >
+                <Trash2 size={18} />
+              </DeleteListing>
             </div>
           ) : (
             <button

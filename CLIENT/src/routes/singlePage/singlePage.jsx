@@ -2,7 +2,8 @@ import "./singlePage.scss";
 import Slider from "../../components/slider/Slider";
 import Map from "../../components/map/Map";
 import Price from "../../components/price/Price";
-import { Link, useLoaderData } from "react-router-dom";
+import DeleteListing from "../../components/deleteListing/DeleteListing";
+import { Link, useLoaderData, useNavigate } from "react-router-dom";
 import DOMPurify from "dompurify";
 import {
   Bath,
@@ -16,6 +17,7 @@ import {
   Pencil,
   Plug,
   Ruler,
+  Trash2,
   Utensils,
   Wallet,
 } from "lucide-react";
@@ -59,6 +61,7 @@ function Feature({ Icon, label, value }) {
 function Listing({ post }) {
   const detail = post.postDetail;
   const { saved, isSaving, error, isOwn, toggleSave, messageOwner } = useListingActions(post);
+  const navigate = useNavigate();
 
   const general = [
     { Icon: Plug, label: "Utilities", value: UTILITIES[detail.utilities] ?? NOT_GIVEN },
@@ -155,10 +158,18 @@ function Listing({ post }) {
           </div>
           <div className="buttons">
             {isOwn ? (
-              <Link className="edit" to={`/${post.id}/edit`}>
-                <Pencil size={18} />
-                Edit listing
-              </Link>
+              <>
+                <Link className="edit" to={`/${post.id}/edit`}>
+                  <Pencil size={18} />
+                  Edit listing
+                </Link>
+                {/* The profile then takes this page's place: Back doesn't
+                    return to a listing that's gone. */}
+                <DeleteListing post={post} className="delete" onDeleted={() => navigate("/profile", { replace: true })}>
+                  <Trash2 size={18} />
+                  Delete listing
+                </DeleteListing>
+              </>
             ) : (
               <>
                 <button className="message" onClick={messageOwner}>

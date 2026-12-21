@@ -186,6 +186,11 @@
                     background-color: var(--accent-soft);
                     color: var(--accent);
                 }
+
+                &.delete:hover {
+                    background-color: var(--danger-soft);
+                    color: var(--danger);
+                }
             }
         }
 

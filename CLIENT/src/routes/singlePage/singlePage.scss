@@ -252,6 +252,16 @@
                 @include button-primary;
             }
 
+            .delete {
+                @include button-secondary;
+                color: var(--danger);
+
+                &:hover {
+                    border-color: var(--danger);
+                    background-color: var(--danger-soft);
+                }
+            }
+
             // While saving it keeps its look (the change shows at once).
             .save {
                 @include button-secondary;
