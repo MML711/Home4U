@@ -10,8 +10,12 @@ import { metresToMiles, milesToMetres } from "../../lib/format";
 // As in API/lib/listing.js, which checks everything again.
 const MAX_PHOTOS = 10;
 
+// The editor (Quill 2) gives every space as "&nbsp;", which stops a long
+// description from wrapping on the listing page. Plain spaces go instead.
+const plainSpaces = (html) => html.replaceAll("&nbsp;", " ");
+
 // The editor's "empty" is "<p><br></p>".
-const isEmptyHtml = (html) => html.replace(/<[^>]*>/g, "").trim() === "";
+const isEmptyHtml = (html) => plainSpaces(html).replace(/<[^>]*>/g, "").trim() === "";
 
 // The form for a new listing, or for editing one (pass `listing`).
 // onSubmit gets { postData, postDetail } as the API expects them; if it
@@ -73,7 +77,7 @@ function ListingForm({ title, submitLabel, listing, onSubmit }) {
           images,
         },
         postDetail: {
-          desc,
+          desc: plainSpaces(desc),
           utilities: inputs.utilities,
           pet: inputs.pet,
           income: inputs.income,
