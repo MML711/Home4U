@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
 import UploadWidget from "../uploadWidget/UploadWidget";
+import { X } from "lucide-react";
 import { errorMessage } from "../../lib/apiRequest";
 import { metresToMiles, milesToMetres } from "../../lib/format";
 
@@ -93,98 +94,140 @@ function ListingForm({ title, submitLabel, listing, onSubmit }) {
       <div className="formContainer">
         <h1>{title}</h1>
         <form onSubmit={handleSubmit}>
-          <div className="item">
-            <label htmlFor="title">Title</label>
-            <input id="title" name="title" type="text" required maxLength={120} defaultValue={listing?.title} />
-          </div>
-          <div className="item">
-            <label htmlFor="price">Price ($)</label>
-            <input id="price" name="price" type="number" required min={0} max={100000000} step={1} defaultValue={listing?.price} aria-describedby="price-hint" />
-            <small id="price-hint">For rent: the monthly rent.</small>
-          </div>
-          <div className="item">
-            <label htmlFor="address">Address</label>
-            <input id="address" name="address" type="text" required maxLength={200} defaultValue={listing?.address} />
-          </div>
-          <div className="item description" role="group" aria-labelledby="desc-label">
-            <span className="label" id="desc-label">Description</span>
+          <fieldset>
+            <legend>The basics</legend>
+            <div className="fields">
+              <div className="item wide">
+                <label htmlFor="title">Title</label>
+                <input id="title" name="title" type="text" required maxLength={120} defaultValue={listing?.title} />
+              </div>
+              <div className="item">
+                <label htmlFor="type">Type</label>
+                <select id="type" name="type" defaultValue={listing?.type ?? "rent"}>
+                  <option value="rent">For rent</option>
+                  <option value="buy">For sale</option>
+                </select>
+              </div>
+              <div className="item">
+                <label htmlFor="property">Property</label>
+                <select id="property" name="property" defaultValue={listing?.property ?? "apartment"}>
+                  <option value="apartment">Apartment</option>
+                  <option value="house">House</option>
+                  <option value="condo">Condo</option>
+                  <option value="land">Land</option>
+                </select>
+              </div>
+              <div className="item">
+                <label htmlFor="price">Price ($)</label>
+                <input id="price" name="price" type="number" required min={0} max={100000000} step={1} defaultValue={listing?.price} aria-describedby="price-hint" />
+                <small id="price-hint">For rent: the monthly rent.</small>
+              </div>
+              <div className="item">
+                <label htmlFor="bedroom">Bedrooms</label>
+                <input id="bedroom" name="bedroom" type="number" required min={0} max={50} step={1} defaultValue={listing?.bedroom} />
+              </div>
+              <div className="item">
+                <label htmlFor="bathroom">Bathrooms</label>
+                <input id="bathroom" name="bathroom" type="number" required min={0} max={50} step={1} defaultValue={listing?.bathroom} />
+              </div>
+              <div className="item">
+                <label htmlFor="size">Total size (sqft)</label>
+                <input id="size" name="size" type="number" min={0} max={1000000} step={1} placeholder="Optional" defaultValue={detail.size ?? ""} />
+              </div>
+            </div>
+          </fieldset>
+          <fieldset className="description">
+            <legend id="desc-label">Description</legend>
             <ReactQuill ref={quillRef} theme="snow" onChange={setDesc} value={desc} />
-          </div>
-          <div className="item">
-            <label htmlFor="city">City</label>
-            <input id="city" name="city" type="text" required maxLength={100} defaultValue={listing?.city} />
-          </div>
-          <div className="item">
-            <label htmlFor="bedroom">Bedrooms</label>
-            <input id="bedroom" name="bedroom" type="number" required min={0} max={50} step={1} defaultValue={listing?.bedroom} />
-          </div>
-          <div className="item">
-            <label htmlFor="bathroom">Bathrooms</label>
-            <input id="bathroom" name="bathroom" type="number" required min={0} max={50} step={1} defaultValue={listing?.bathroom} />
-          </div>
-          <div className="item">
-            <label htmlFor="latitude">Latitude</label>
-            <input id="latitude" name="latitude" type="number" required min={-90} max={90} step="any" defaultValue={listing?.latitude} aria-describedby="coords-hint" />
-          </div>
-          <div className="item">
-            <label htmlFor="longitude">Longitude</label>
-            <input id="longitude" name="longitude" type="number" required min={-180} max={180} step="any" defaultValue={listing?.longitude} aria-describedby="coords-hint" />
-          </div>
-          <div className="item">
-            <label htmlFor="type">Type</label>
-            <select id="type" name="type" defaultValue={listing?.type ?? "rent"}>
-              <option value="rent">For rent</option>
-              <option value="buy">For sale</option>
-            </select>
-          </div>
-          <p className="hint" id="coords-hint">
-            Where the pin goes on the map, e.g. 51.5413 and -0.1462. Right-click
-            the place on an online map to copy its coordinates.
-          </p>
-          <div className="item">
-            <label htmlFor="property">Property</label>
-            <select id="property" name="property" defaultValue={listing?.property ?? "apartment"}>
-              <option value="apartment">Apartment</option>
-              <option value="house">House</option>
-              <option value="condo">Condo</option>
-              <option value="land">Land</option>
-            </select>
-          </div>
-          <div className="item">
-            <label htmlFor="utilities">Utilities</label>
-            <select id="utilities" name="utilities" defaultValue={detail.utilities ?? "owner"}>
-              <option value="owner">Owner is responsible</option>
-              <option value="tenant">Tenant is responsible</option>
-              <option value="shared">Shared</option>
-            </select>
-          </div>
-          <div className="item">
-            <label htmlFor="pet">Pets</label>
-            <select id="pet" name="pet" defaultValue={detail.pet ?? "allowed"}>
-              <option value="allowed">Allowed</option>
-              <option value="not-allowed">Not allowed</option>
-            </select>
-          </div>
-          <div className="item">
-            <label htmlFor="income">Income policy</label>
-            <input id="income" name="income" type="text" maxLength={200} placeholder="Optional" defaultValue={detail.income ?? ""} />
-          </div>
-          <div className="item">
-            <label htmlFor="size">Total size (sqft)</label>
-            <input id="size" name="size" type="number" min={0} max={1000000} step={1} placeholder="Optional" defaultValue={detail.size ?? ""} />
-          </div>
-          <div className="item">
-            <label htmlFor="school">School (miles away)</label>
-            <input id="school" name="school" type="number" min={0} max={60} step="any" placeholder="Optional" defaultValue={metresToMiles(detail.school)} />
-          </div>
-          <div className="item">
-            <label htmlFor="bus">Bus stop (miles away)</label>
-            <input id="bus" name="bus" type="number" min={0} max={60} step="any" placeholder="Optional" defaultValue={metresToMiles(detail.bus)} />
-          </div>
-          <div className="item">
-            <label htmlFor="restaurant">Restaurant (miles away)</label>
-            <input id="restaurant" name="restaurant" type="number" min={0} max={60} step="any" placeholder="Optional" defaultValue={metresToMiles(detail.restaurant)} />
-          </div>
+          </fieldset>
+          <fieldset>
+            <legend>Location</legend>
+            <div className="fields">
+              <div className="item wide">
+                <label htmlFor="address">Address</label>
+                <input id="address" name="address" type="text" required maxLength={200} defaultValue={listing?.address} />
+              </div>
+              <div className="item">
+                <label htmlFor="city">City or borough</label>
+                <input id="city" name="city" type="text" required maxLength={100} defaultValue={listing?.city} />
+              </div>
+              <div className="item">
+                <label htmlFor="latitude">Latitude</label>
+                <input id="latitude" name="latitude" type="number" required min={-90} max={90} step="any" defaultValue={listing?.latitude} aria-describedby="coords-hint" />
+              </div>
+              <div className="item">
+                <label htmlFor="longitude">Longitude</label>
+                <input id="longitude" name="longitude" type="number" required min={-180} max={180} step="any" defaultValue={listing?.longitude} aria-describedby="coords-hint" />
+              </div>
+              <p className="hint" id="coords-hint">
+                Where the pin goes on the map, e.g. 40.7312 and -73.9951.
+                Right-click the place on an online map to copy its coordinates.
+              </p>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Details</legend>
+            <div className="fields">
+              <div className="item">
+                <label htmlFor="utilities">Utilities</label>
+                <select id="utilities" name="utilities" defaultValue={detail.utilities ?? "owner"}>
+                  <option value="owner">Owner is responsible</option>
+                  <option value="tenant">Tenant is responsible</option>
+                  <option value="shared">Shared</option>
+                </select>
+              </div>
+              <div className="item">
+                <label htmlFor="pet">Pets</label>
+                <select id="pet" name="pet" defaultValue={detail.pet ?? "allowed"}>
+                  <option value="allowed">Allowed</option>
+                  <option value="not-allowed">Not allowed</option>
+                </select>
+              </div>
+              <div className="item">
+                <label htmlFor="income">Income policy</label>
+                <input id="income" name="income" type="text" maxLength={200} placeholder="Optional" defaultValue={detail.income ?? ""} />
+              </div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Nearby places</legend>
+            <div className="fields">
+              <div className="item">
+                <label htmlFor="school">School (miles away)</label>
+                <input id="school" name="school" type="number" min={0} max={60} step="any" placeholder="Optional" defaultValue={metresToMiles(detail.school)} />
+              </div>
+              <div className="item">
+                <label htmlFor="bus">Bus stop (miles away)</label>
+                <input id="bus" name="bus" type="number" min={0} max={60} step="any" placeholder="Optional" defaultValue={metresToMiles(detail.bus)} />
+              </div>
+              <div className="item">
+                <label htmlFor="restaurant">Restaurant (miles away)</label>
+                <input id="restaurant" name="restaurant" type="number" min={0} max={60} step="any" placeholder="Optional" defaultValue={metresToMiles(detail.restaurant)} />
+              </div>
+            </div>
+          </fieldset>
+          <fieldset className="sideContainer">
+            <legend>Photos</legend>
+            <p>
+              {images.length} of {MAX_PHOTOS}. The first one is shown on the
+              listing&apos;s card.
+            </p>
+            <div className="photos">
+              {images.map((image, index) => (
+                <div className="photo" key={image + index}>
+                  <img src={image} alt={`Photo ${index + 1}`} />
+                  <button type="button" onClick={() => removeImage(index)} aria-label={`Remove photo ${index + 1}`}>
+                    <X size={16} />
+                  </button>
+                </div>
+              ))}
+            </div>
+            <UploadWidget
+              options={{ multiple: true, maxFiles: MAX_PHOTOS, folder: "posts" }}
+              onUpload={addImage}
+              disabled={images.length >= MAX_PHOTOS}
+            />
+          </fieldset>
           <div className="submit">
             <button className="sendButton" disabled={isSending}>
               {isSending ? "Saving..." : submitLabel}
@@ -192,28 +235,6 @@ function ListingForm({ title, submitLabel, listing, onSubmit }) {
             {error && <p className="error" role="alert">{error}</p>}
           </div>
         </form>
-      </div>
-      <div className="sideContainer">
-        <h2>Photos</h2>
-        <p>
-          {images.length} of {MAX_PHOTOS}. The first one is shown on the
-          listing&apos;s card.
-        </p>
-        <div className="photos">
-          {images.map((image, index) => (
-            <div className="photo" key={image + index}>
-              <img src={image} alt={`Photo ${index + 1}`} />
-              <button type="button" onClick={() => removeImage(index)} aria-label={`Remove photo ${index + 1}`}>
-                Remove
-              </button>
-            </div>
-          ))}
-        </div>
-        <UploadWidget
-          options={{ multiple: true, maxFiles: MAX_PHOTOS, folder: "posts" }}
-          onUpload={addImage}
-          disabled={images.length >= MAX_PHOTOS}
-        />
       </div>
     </div>
   );

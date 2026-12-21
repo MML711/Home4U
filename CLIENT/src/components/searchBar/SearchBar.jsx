@@ -1,6 +1,7 @@
-import "./searchBar.scss"
+import "./searchBar.scss";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { Search } from "lucide-react";
 import { listUrl } from "../../lib/search";
 
 const types = [
@@ -8,6 +9,8 @@ const types = [
   { value: "rent", label: "Rent" },
 ];
 
+// The home page's search: buy or rent, where, and a price range. Every
+// field is optional; an empty search lists every home.
 function SearchBar() {
   // "" = both. Pressing the chosen type again clears it.
   const [type, setType] = useState("");
@@ -20,7 +23,7 @@ function SearchBar() {
   };
 
   return (
-    <div className="searchBar">
+    <form className="searchBar" onSubmit={handleSubmit} role="search" aria-label="Search homes">
       <div className="type" role="group" aria-label="Buy or rent">
         {types.map(({ value, label }) => (
           <button
@@ -34,29 +37,23 @@ function SearchBar() {
           </button>
         ))}
       </div>
-      <form onSubmit={handleSubmit}>
-        <input type="text" name="city" placeholder="City" aria-label="City" />
-        <input
-          type="number"
-          name="minPrice"
-          min={0}
-          max={100000000}
-          placeholder="Min Price"
-          aria-label="Minimum price"
-        />
-        <input
-          type="number"
-          name="maxPrice"
-          min={0}
-          max={100000000}
-          placeholder="Max Price"
-          aria-label="Maximum price"
-        />
-        <button type="submit" aria-label="Search">
-          <img src="/search.png" alt="" />
-        </button>
-      </form>
-    </div>
+      <div className="field city">
+        <label htmlFor="search-city">Location</label>
+        <input id="search-city" type="text" name="city" placeholder="City or borough" />
+      </div>
+      <div className="field">
+        <label htmlFor="search-min">Min price</label>
+        <input id="search-min" type="number" name="minPrice" min={0} max={100000000} placeholder="Any" />
+      </div>
+      <div className="field">
+        <label htmlFor="search-max">Max price</label>
+        <input id="search-max" type="number" name="maxPrice" min={0} max={100000000} placeholder="Any" />
+      </div>
+      <button type="submit" className="submit">
+        <Search size={18} strokeWidth={2.6} />
+        Search
+      </button>
+    </form>
   );
 }
 

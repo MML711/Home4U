@@ -1,4 +1,4 @@
-import "./login.scss";
+import "../authPage.scss";
 import { useContext, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import apiRequest, { errorMessage } from "../../lib/apiRequest";
@@ -43,10 +43,13 @@ function Login() {
     };
 
     return (
-        <div className="login">
+        <div className="authPage login">
             <div className="formContainer">
                 <form onSubmit={handleSubmit}>
-                    <h1>Welcome back</h1>
+                    <div className="heading">
+                        <h1>Welcome back</h1>
+                        <p>Sign in to save homes and message their owners.</p>
+                    </div>
                     {registered && <p className="notice" role="status">Your account is ready. Sign in to continue.</p>}
                     {!registered && notice && <p className="notice" role="status">{notice}</p>}
                     <div className="field">
@@ -59,11 +62,13 @@ function Login() {
                     </div>
                     <button disabled={isLoading}>{isLoading ? "Signing in..." : "Sign in"}</button>
                     {error && <p className="error" role="alert">{error}</p>}
-                    <Link to="/register">{"Don't"} have an account?</Link>
+                    <p className="switch">
+                        {"Don't"} have an account? <Link to="/register">Sign up</Link>
+                    </p>
                 </form>
             </div>
             <div className="imgContainer">
-                <img src="/bg.png" alt="" />
+                <img src="/hero.jpg" alt="" />
             </div>
         </div>
     )

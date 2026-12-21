@@ -1,32 +1,50 @@
-@use "../../responsive.scss" as *;
-
+// The header across the top, which stays there, and the page below it.
+// Pages scroll with the window; each sets its own width.
 .layout {
-  height: 100vh;
-  max-width: 1366px;
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: 20px;
-  padding-right: 20px;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
 
-  @include lg {
-    // background-color: green;
-    max-width: 1288px;
+  .skipLink {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 1100;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    background-color: var(--accent);
+    color: white;
+    font-weight: 700;
+
+    // Shown only while it has the focus.
+    &:not(:focus) {
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
   }
 
-  @include md {
-    // background-color: blue;
-    max-width: 768px;
-  }
-
-  @include sm {
-    // background-color: red;
-    max-width: 640px;
+  .navbar {
+    position: sticky;
+    top: 0;
+    // Above the map's controls.
+    z-index: 1000;
+    height: var(--header-height);
+    background-color: white;
+    border-bottom: 1px solid var(--border);
   }
 
   .content {
-    // flex: 1;
-    height: calc(100vh - 100px);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+
+    // Focused by "Skip to content"; no ring around the whole page.
+    &:focus {
+      outline: none;
+    }
   }
 }

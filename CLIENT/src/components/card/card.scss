@@ -1,125 +1,169 @@
-@use "../../responsive.scss" as *;
+@use "../../theme.scss" as *;
 
 .card {
+    @include card;
+    position: relative;
     display: flex;
-    gap: 20px;
+    flex-direction: column;
+    overflow: hidden;
+    transition: box-shadow 0.2s ease;
+
+    &:hover {
+        box-shadow: 0 2px 4px rgba(15, 23, 42, 0.06), 0 12px 32px rgba(15, 23, 42, 0.12);
+    }
+
+    // The title's link covers the card, so the ring goes round the card.
+    &:has(.title a:focus-visible) {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
 
     .imageContainer {
-        flex: 2;
-        height: 200px;
+        position: relative;
+        aspect-ratio: 4 / 3;
+        background-color: var(--track);
 
-        @include sm {
-            display: none;
-        }
-
+        // Placed, so a tall photo is cropped to the frame, not stretching it.
         img {
+            position: absolute;
+            inset: 0;
             width: 100%;
             height: 100%;
             object-fit: cover;
-            border-radius: 10px;
+        }
+
+        .tag {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background-color: white;
+        }
+
+        .save {
+            position: absolute;
+            // Above the title's link, which covers the card.
+            z-index: 1;
+            top: 8px;
+            right: 8px;
+            width: 44px;
+            height: 44px;
+            border: none;
+            border-radius: 50%;
+            background-color: white;
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.15);
+            transition: color 0.15s ease;
+
+            &:hover,
+            &.saved {
+                color: var(--accent);
+            }
+
+            &:disabled {
+                cursor: wait;
+            }
         }
     }
 
     .textContainer {
-        flex: 3;
+        flex-grow: 1;
+        padding: 16px;
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
-        gap: 10px;
+        gap: 6px;
 
-        img {
-            width: 16px;
-            height: 16px;
+        .price {
+            font-size: 20px;
+            font-weight: 800;
+
+            .per {
+                font-size: 14px;
+                font-weight: 500;
+                color: var(--subtle);
+            }
         }
 
         .title {
-            font-size: 20px;
-            font-weight: 600;
-            color: #444;
-            transition: all 0.4s ease;
-            
-            &:hover {
-                color: #000;
-                scale: 1.03;
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 1.4;
+
+            a::after {
+                content: "";
+                position: absolute;
+                inset: 0;
+            }
+
+            a:focus-visible {
+                outline: none;
             }
         }
 
         .address {
-            font-size: 14px;
             display: flex;
             align-items: center;
-            gap: 5px;
-            color: #666;
-        }
-
-        .priceRow {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .price {
-            font-size: 20px;
-            font-weight: 300;
-            padding: 5px;
-            border-radius: 5px;
-            background-color: rgba(254, 205, 81, 0.438);
-            width: max-content;
-        }
-
-        .error {
+            gap: 4px;
             font-size: 14px;
-            color: #c62828;
+            color: var(--muted);
+
+            svg {
+                flex: none;
+            }
+
+            span {
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
         }
 
         .bottom {
+            margin-top: auto;
+            padding-top: 8px;
+            border-top: 1px solid var(--divider);
             display: flex;
+            align-items: center;
             justify-content: space-between;
-            gap: 10px;
+            gap: 8px;
+            min-height: 52px;
 
             .features {
-                display: flex;
-                gap: 20px;
                 font-size: 14px;
-
-                .feature {
-                    display: flex;
-                    align-items: center;
-                    gap: 5px;
-                    background-color: whitesmoke;
-                    padding: 5px;
-                    border-radius: 5px;
-                }
+                color: var(--text);
+                white-space: nowrap;
             }
 
-            .icons {
+            .message {
+                position: relative;
+                z-index: 1;
+                height: 44px;
+                padding: 0 10px;
+                margin-right: -10px;
+                border: none;
+                border-radius: var(--radius-sm);
+                background: none;
+                color: var(--accent);
+                font-size: 14px;
+                font-weight: 700;
                 display: flex;
-                gap: 20px;
+                align-items: center;
+                gap: 6px;
+                cursor: pointer;
 
-                .icon {
-                    border: 1px solid #999;
-                    padding: 2px 5px;
-                    border-radius: 5px;
-                    background-color: white;
-                    cursor: pointer;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-
-                    &:hover {
-                        background-color: lightgray;
-                    }
-
-                    &.saved {
-                        background-color: #fece51;
-                        border-color: #e0b02f;
-                    }
-
-                    &:disabled {
-                        cursor: wait;
-                    }
+                &:hover {
+                    background-color: var(--accent-soft);
                 }
             }
+        }
+
+        .error {
+            @include error;
+            position: relative;
+            z-index: 1;
         }
     }
 }

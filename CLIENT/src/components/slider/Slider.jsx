@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Images, X } from "lucide-react";
 import "./slider.scss";
+
+// How many photos show beside the first one; the viewer has them all.
+const SIDE_PHOTOS = 3;
 
 // A listing's photos, and a full-screen viewer. In the viewer the arrow
 // keys change photo, Escape closes it, and Tab stays inside it.
@@ -25,6 +29,9 @@ function Slider({ images, title }) {
   useEffect(() => {
     if (!isOpen) return;
     closeRef.current?.focus();
+    // The page behind doesn't scroll while the viewer covers it.
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKey = (e) => {
       if (e.key === "Escape") {
         setImageIndex(null);
@@ -42,11 +49,17 @@ function Slider({ images, title }) {
       }
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+    };
   }, [isOpen, count]);
 
+  const side = images.slice(1, 1 + SIDE_PHOTOS);
+  const hidden = count - 1 - side.length;
+
   return (
-    <div className="slider">
+    <div className={side.length ? "slider" : "slider single"}>
       {isOpen && (
         <div
           className="fullSlider"
@@ -55,35 +68,59 @@ function Slider({ images, title }) {
           aria-modal="true"
           aria-label={`Photos of ${title}`}
         >
-          <button type="button" className="arrow" onClick={() => step(-1)} aria-label="Previous photo">
-            <img src="/arrow.png" alt="" />
-          </button>
+          {count > 1 && (
+            <button type="button" className="arrow" onClick={() => step(-1)} aria-label="Previous photo">
+              <ChevronLeft size={32} />
+            </button>
+          )}
           <div className="imgContainer">
             <img src={images[imageIndex]} alt={`Photo ${imageIndex + 1} of ${count}`} />
           </div>
-          <button type="button" className="arrow" onClick={() => step(1)} aria-label="Next photo">
-            <img src="/arrow.png" className="right" alt="" />
-          </button>
+          {count > 1 && (
+            <button type="button" className="arrow" onClick={() => step(1)} aria-label="Next photo">
+              <ChevronRight size={32} />
+            </button>
+          )}
           <button type="button" className="close" ref={closeRef} onClick={close} aria-label="Close photos">
-            ×
+            <X size={28} />
           </button>
+          <p className="counter" aria-hidden="true">
+            {imageIndex + 1} / {count}
+          </p>
         </div>
       )}
-      <button type="button" className="bigImage" onClick={(e) => open(0, e)} aria-label={`Open photo 1 of ${count}`}>
+      {/* Its name holds the "4 photos" it shows, so it can be asked for by voice. */}
+      <button
+        type="button"
+        className="bigImage"
+        onClick={(e) => open(0, e)}
+        aria-label={count > 1 ? `Show all ${count} photos` : "Open the photo"}
+      >
         <img src={images[0]} alt="" />
+        {count > 1 && (
+          <span className="count" aria-hidden="true">
+            <Images size={16} />
+            {count} photos
+          </span>
+        )}
       </button>
-      <div className="smallImages">
-        {images.slice(1).map((image, index) => (
-          <button
-            type="button"
-            key={index}
-            onClick={(e) => open(index + 1, e)}
-            aria-label={`Open photo ${index + 2} of ${count}`}
-          >
-            <img src={image} alt="" />
-          </button>
-        ))}
-      </div>
+      {side.length > 0 && (
+        <div className="smallImages">
+          {side.map((image, index) => (
+            <button
+              type="button"
+              key={index}
+              onClick={(e) => open(index + 1, e)}
+              aria-label={`Open photo ${index + 2} of ${count}`}
+            >
+              <img src={image} alt="" />
+              {index === side.length - 1 && hidden > 0 && (
+                <span className="more" aria-hidden="true">+{hidden}</span>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

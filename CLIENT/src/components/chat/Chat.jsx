@@ -6,6 +6,7 @@ import apiRequest, { errorMessage } from "../../lib/apiRequest";
 import { format } from "timeago.js";
 import { useLocation } from "react-router-dom";
 import { useNotificationStore } from "../../lib/notificationStore";
+import { SendHorizontal, X } from "lucide-react";
 
 function Chat({ chats }) {
   const [chat, setChat] = useState(null);
@@ -14,12 +15,22 @@ function Chat({ chats }) {
   const { socket } = useContext(SocketContext);
 
   const messageEndRef = useRef();
+  const chatBoxRef = useRef(null);
 
   const decrease = useNotificationStore(state => state.decrease);
 
+  // The conversation scrolls to its newest message; the page stays put.
   useEffect(() => {
-    messageEndRef.current?.scrollIntoView({behavior: "smooth"});
+    const box = messageEndRef.current?.parentElement;
+    box?.scrollTo({ top: box.scrollHeight, behavior: "smooth" });
   }, [chat])
+
+  // On phones the conversation is below the homes: bring it into view when
+  // one opens. Where it is already in view, nothing moves.
+  const openId = chat?.id;
+  useEffect(() => {
+    if (openId) chatBoxRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [openId]);
 
   // Shows a fetched chat; if it was unread, the badge goes down by one.
   const showChat = (data, receiver) => {
@@ -102,11 +113,11 @@ function Chat({ chats }) {
   return (
     <div className="chat">
       <div className="messages">
-        <h1>Messages</h1>
+        <h2>Messages</h2>
         {chats.length === 0 && (
           <p className="empty">
             No messages yet. To talk to an owner, open their listing and
-            press &quot;Send a Message&quot;.
+            press &quot;Send a message&quot;.
           </p>
         )}
         {error && !chat && <p className="error" role="alert">{error}</p>}
@@ -115,9 +126,8 @@ function Chat({ chats }) {
           return (
             <button
               type="button"
-              className="message"
+              className={unread ? "message unread" : "message"}
               key={c.id}
-              style={{ backgroundColor: unread ? "#fecd514e" : "white" }}
               aria-current={chat?.id === c.id ? "true" : undefined}
               onClick={() => handleOpenChat(c.id, c.receiver)}
             >
@@ -130,14 +140,14 @@ function Chat({ chats }) {
         })}
       </div>
       {chat && (
-        <div className="chatBox">
+        <div className="chatBox" ref={chatBoxRef}>
           <div className="top">
             <div className="user">
               <img src={chat.receiver.avatar || "/noavatar.jpg"} alt="" />
               {chat.receiver.username}
             </div>
             <button type="button" className="close" onClick={() => setChat(null)} aria-label="Close conversation">
-              ×
+              <X size={20} />
             </button>
           </div>
           <div
@@ -148,15 +158,7 @@ function Chat({ chats }) {
           >
             {chat.messages.map((message) => (
               <div
-                className="chatMessage"
-                style={{
-                  alignSelf:
-                    message.userId === currentUser.id
-                      ? "flex-end"
-                      : "flex-start",
-                  textAlign:
-                    message.userId === currentUser.id ? "right" : "left",
-                }}
+                className={message.userId === currentUser.id ? "chatMessage own" : "chatMessage"}
                 key={message.id}
               >
                 <p>{message.text}</p>
@@ -178,7 +180,10 @@ function Chat({ chats }) {
                 }
               }}
             ></textarea>
-            <button>Send</button>
+            <button>
+              <SendHorizontal size={18} />
+              Send
+            </button>
           </form>
         </div>
       )}

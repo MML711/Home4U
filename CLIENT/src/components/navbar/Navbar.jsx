@@ -1,6 +1,7 @@
 import "./navbar.scss";
 import { useContext, useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
+import { House, Menu, X } from "lucide-react";
 import { AuthContext } from "../../context/AuthContext";
 import { useNotificationStore } from "../../lib/notificationStore";
 
@@ -38,10 +39,12 @@ function Navbar() {
   }, [open]);
 
   return (
-    <nav>
+    <nav aria-label="Main">
       <div className="left">
         <Link to="/" className="logo">
-          <img src="/logo.png" alt="" />
+          <span className="mark">
+            <House size={20} strokeWidth={2.4} />
+          </span>
           <span>Home4U</span>
         </Link>
         {pages.map(({ to, label, end }) => (
@@ -52,23 +55,21 @@ function Navbar() {
       </div>
       <div className="right">
         {currentUser ? (
-          <div className="user">
-            <img
-              src={currentUser.avatar || "/noavatar.jpg"}
-              alt=""
-            />
-            <span>{currentUser.username}</span>
-            <Link to="/profile" className="profile">
-              {unread > 0 && (
-                <div className="notification" aria-label={`${unread} unread`}>{unread}</div>
-              )}
-              <span>Profile</span>
-            </Link>
-          </div>
+          <NavLink to="/profile" className="profile">
+            <img src={currentUser.avatar || "/noavatar.jpg"} alt="" />
+            <span className="visuallyHidden">Your profile: </span>
+            <span className="name">{currentUser.username}</span>
+            {unread > 0 && (
+              <span className="notification">
+                {unread}
+                <span className="visuallyHidden"> unread</span>
+              </span>
+            )}
+          </NavLink>
         ) : (
           <div className="auth">
-            <Link to="/login">Sign in</Link>
-            <Link to="/register" className="register">
+            <Link to="/login" className="signIn">Sign in</Link>
+            <Link to="/register" className="signUp">
               Sign up
             </Link>
           </div>
@@ -81,9 +82,10 @@ function Navbar() {
           aria-label={open ? "Close menu" : unread > 0 ? `Open menu (${unread} unread)` : "Open menu"}
           onClick={() => setOpen(!open)}
         >
-          <img src="/menu.png" alt="" />
-          {unread > 0 && <span className="dot" />}
+          {open ? <X size={24} /> : <Menu size={24} />}
+          {unread > 0 && !open && <span className="dot" />}
         </button>
+        {open && <div className="backdrop" onClick={close} />}
         <div id="phone-menu" className={open ? "menu active" : "menu"}>
           {pages.map(({ to, label, end }) => (
             <NavLink key={to} to={to} end={end} onClick={close}>

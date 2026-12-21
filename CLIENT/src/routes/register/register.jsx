@@ -1,4 +1,4 @@
-import "./register.scss";
+import "../authPage.scss";
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import apiRequest, { errorMessage } from "../../lib/apiRequest";
@@ -37,10 +37,13 @@ function Register() {
 
     // The same rules as the API's (API/lib/validate.js), checked here first.
     return (
-        <div className="register">
+        <div className="authPage register">
         <div className="formContainer">
             <form onSubmit={handleSubmit}>
-            <h1>Create an Account</h1>
+            <div className="heading">
+                <h1>Create an account</h1>
+                <p>Save homes, message owners and list your own place.</p>
+            </div>
             <div className="field">
                 <label htmlFor="username">Username</label>
                 <input
@@ -74,11 +77,13 @@ function Register() {
             </div>
             <button disabled={isLoading}>{isLoading ? "Creating your account..." : "Create account"}</button>
             {error && <p className="error" role="alert">{error}</p>}
-            <Link to="/login">Already have an account?</Link>
+            <p className="switch">
+                Already have an account? <Link to="/login">Sign in</Link>
+            </p>
             </form>
         </div>
         <div className="imgContainer">
-            <img src="/bg.png" alt="" />
+            <img src="/hero.jpg" alt="" />
         </div>
         </div>
     );

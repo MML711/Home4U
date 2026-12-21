@@ -1,215 +1,275 @@
 @use "../../responsive.scss" as *;
+@use "../../theme.scss" as *;
 
 .singlePage {
+    @include container;
+    padding-top: 32px;
+    padding-bottom: 72px;
     display: flex;
-    height: 100%;
-    
-    @include md {
+    flex-direction: column;
+    gap: 24px;
+
+    @include sm {
+        padding-top: 20px;
+        padding-bottom: 48px;
+        gap: 16px;
+    }
+
+    .post {
+        display: flex;
         flex-direction: column;
-        overflow: scroll;
+        gap: 8px;
+
+        h1 {
+            font-size: 34px;
+            line-height: 1.2;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+
+            @include sm {
+                font-size: 26px;
+            }
+        }
+
+        .address {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--muted);
+
+            svg {
+                flex: none;
+            }
+        }
+    }
+
+    .columns {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 360px;
+        align-items: start;
+        gap: 48px;
+        margin-top: 8px;
+
+        // One column: the price and buttons come first.
+        @include md {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 32px;
+        }
     }
 
     .details {
-        flex: 3;
-        height: 100%;
-        overflow-y: scroll;
+        display: flex;
+        flex-direction: column;
+        gap: 36px;
 
-        @include md {
-            flex: none;
-            height: max-content;
-            margin-bottom: 50px;
+        section {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding-top: 36px;
+            border-top: 1px solid var(--border);
         }
 
-        .wrapper {
-            padding-right: 50px;
+        h2 {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+        }
 
-            .info {
-                margin-top: 50px;
+        .sizes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            list-style: none;
 
-                .top {
-                    display: flex;
-                    justify-content: space-between;
+            .size {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 12px 16px;
+                border: 1px solid var(--border);
+                border-radius: var(--radius-sm);
+                font-weight: 700;
 
-                    .post {
-                        display: flex;
-                        flex-direction: column;
-                        gap: 20px;
+                svg {
+                    color: var(--accent);
+                }
+            }
+        }
 
-                        h1 {
-                            font-weight: 400;
-                        }
+        .description {
+            color: var(--text);
+            font-size: 16px;
+            line-height: 1.7;
 
-                        .address {
-                            display: flex;
-                            align-items: center;
-                            gap: 5px;
-                            color: #666;
-                            font-size: 14px;
+            p + p,
+            ul,
+            ol {
+                margin-top: 12px;
+            }
 
-                            img {
-                                width: 16px;
-                                height: 16px;
-                            }
-                        }
+            ul,
+            ol {
+                padding-left: 22px;
+            }
 
-                        .priceRow {
-                            display: flex;
-                            align-items: center;
-                            gap: 10px;
-                        }
+            a {
+                color: var(--accent);
+                text-decoration: underline;
+            }
+        }
 
-                        .price {
-                            padding: 5px;
-                            background-color: rgba(254, 205, 81, 0.438);
-                            border-radius: 5px;
-                            width: max-content;
-                            font-size: 20px;
-                            font-weight: 300;
-                        }
-                    }
+        .listVertical,
+        .listHorizontal {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+            list-style: none;
+        }
 
-                    .user {
-                        display: flex;
-                        flex-direction: column;
-                        align-items: center;
-                        justify-content: center;
-                        gap: 20px;
-                        padding: 0px 50px;
-                        border-radius: 10px;
-                        background-color: rgba(254, 205, 81, 0.209);
-                        font-weight: 600;
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            background-color: var(--surface);
 
-                        img {
-                            width: 50px;
-                            height: 50px;
-                            border-radius: 50%;
-                            object-fit: cover;
-                        }
-                    }
+            .icon {
+                flex: none;
+                width: 40px;
+                height: 40px;
+                border-radius: 10px;
+                background-color: white;
+                color: var(--accent);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .featureText {
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+
+                span {
+                    font-size: 13px;
+                    font-weight: 700;
+                    color: var(--muted);
                 }
 
-                .bottom {
-                    margin-top: 50px;
-                    color: #555;
-                    line-height: 20px;
+                p {
+                    font-weight: 700;
                 }
+            }
+        }
+
+        .mapContainer {
+            height: 320px;
+
+            @include sm {
+                height: 240px;
             }
         }
     }
 
-    .features {
-        flex: 2;
-        background-color: #fcf5f3;
-        height: 100%;
-        overflow-y: scroll;
+    .summary {
+        @include card;
+        position: sticky;
+        top: calc(var(--header-height) + 24px);
+        padding: 24px;
+        border: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
 
         @include md {
-            flex: none;
-            height: max-content;
-            margin-bottom: 50px;
+            position: static;
+            order: -1;
         }
 
-        .wrapper {
-            padding: 0px 20px;
+        @include sm {
+            padding: 20px;
+        }
+
+        .priceRow {
             display: flex;
-            flex-direction: column;
-            gap: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px 12px;
+        }
+
+        .price {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+
+            .per {
+                font-size: 16px;
+                font-weight: 500;
+                color: var(--subtle);
+            }
+        }
+
+        .user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 0;
+            border-top: 1px solid var(--divider);
+            border-bottom: 1px solid var(--divider);
 
             img {
-                width: 24px;
-                height: 24px;
+                width: 48px;
+                height: 48px;
+                border-radius: 50%;
+                object-fit: cover;
             }
 
-            .title {
-                font-weight: bold;
-                font-size: 18px;
-                margin-bottom: 10px;
-            }
-            
-            .feature {
-                display: flex;
-                align-items: center;
-                gap: 10px;
-
-                img {
-                    background-color: rgba(254, 205, 81, 0.209);
-                }
-
-                .featureText {
-                    span {
-                        font-weight: bold;
-                    }
-
-                    p {
-                        font-size: 14px;
-                    }
-                }
-            }
-            
-            .listVertical {
+            div {
                 display: flex;
                 flex-direction: column;
-                gap: 20px;
-                padding: 20px 10px;
-                background-color: white;
-                border-radius: 10px;
             }
 
-            .listHorizontal {
-                display: flex;
-                justify-content: space-between;
-                padding: 20px 10px;
-                background-color: white;
-                border-radius: 10px;
-            }   
-            
-            .sizes {
-                display: flex;
-                justify-content: space-between;
+            .label {
+                font-size: 13px;
+                color: var(--subtle);
+            }
 
-                @include lg {
-                    font-size: 12px;
+            .name {
+                font-weight: 700;
+            }
+        }
+
+        .buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+
+            .message {
+                @include button-primary;
+            }
+
+            // While saving it keeps its look (the change shows at once).
+            .save {
+                @include button-secondary;
+
+                &:disabled {
+                    color: var(--ink);
+                    cursor: wait;
                 }
 
-                .size {
-                    display: flex;
-                    align-items: center;
-                    gap: 10px;
-                    background-color: white;
-                    padding: 10px;
-                    border-radius: 5px;
+                &.saved {
+                    color: var(--accent);
+                    border-color: var(--accent);
+                    background-color: var(--accent-soft);
                 }
             }
+        }
 
-            .mapContainer {
-                width: 100%;
-                height: 200px;
-            }
-
-            .error {
-                color: #c62828;
-            }
-
-            .buttons {
-                display: flex;
-                justify-content: space-between;
-
-                button {
-                    padding: 20px;
-                    display: flex;
-                    align-items: center;
-                    gap: 5px;
-                    background-color: white;
-                    border: 1px solid #fece51;
-                    border-radius: 5px;
-                    cursor: pointer;
-                    
-                    img {
-                        width: 16px;
-                        height: 16px;
-                    }
-                }
-            }
+        .error {
+            @include error;
         }
     }
 }
