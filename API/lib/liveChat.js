@@ -1,5 +1,6 @@
 import { Server } from "socket.io";
 import { userIdFromToken } from "./session.js";
+import { unreadCount } from "./chats.js";
 
 // Live chat over Socket.IO, on the API's own server. Messages are saved
 // through the REST API (POST /api/messages/:chatId), which then calls
@@ -59,4 +60,20 @@ export function endLiveSessions(userId) {
 // Sends a saved message to the receiver's open tabs, if they have any.
 export function deliverMessage(receiverId, message) {
   io?.to(roomFor(receiverId)).emit("getMessage", message);
+}
+
+// Sends the user's open tabs their number of unread chats (the badge),
+// after something may have changed it. `at` is when it was counted: two
+// counts can arrive out of order, and the later count is the right one.
+// Nothing is counted for a user with no tab open. Never throws: the change
+// itself has already worked.
+export async function sendUnreadCount(userId) {
+  if (!io?.sockets.adapter.rooms.get(roomFor(userId))?.size) return;
+  try {
+    const at = Date.now();
+    const number = await unreadCount(userId);
+    io.to(roomFor(userId)).emit("unreadCount", { number, at });
+  } catch (err) {
+    console.log(err);
+  }
 }

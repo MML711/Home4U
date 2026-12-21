@@ -3,3 +3,33 @@
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: 20px;
 }
+
+// LoadingList's cards: a Card's boxes (card.scss gives their sizes), with
+// grey bars where the text goes, pulsing gently.
+.card.placeholder {
+    pointer-events: none;
+    animation: placeholder-pulse 1.4s ease-in-out infinite alternate;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+
+    .bar {
+        display: inline-block;
+        height: 0.75em;
+        vertical-align: middle;
+        border-radius: 999px;
+        background-color: var(--track);
+    }
+
+    // A line tall, as the address and its icon are.
+    .address {
+        min-height: 1lh;
+    }
+}
+
+@keyframes placeholder-pulse {
+    to {
+        opacity: 0.55;
+    }
+}

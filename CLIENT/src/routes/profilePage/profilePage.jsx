@@ -1,7 +1,9 @@
 import "./profilePage.scss";
 import Chat from "../../components/chat/Chat";
 import List from "../../components/list/List";
+import LoadingList from "../../components/list/LoadingList";
 import apiRequest, { errorMessage } from "../../lib/apiRequest";
+import { avatar } from "../../lib/photos";
 import { Await, Link, useLoaderData, useNavigate } from "react-router-dom";
 import { Suspense, useContext, useState } from "react";
 import { LogOut, Pencil, Plus } from "lucide-react";
@@ -35,7 +37,7 @@ function ProfilePage() {
     <div className="profilePage">
       <div className="details">
         <section className="info" aria-labelledby="profile-title">
-          <img src={currentUser.avatar || "/noavatar.jpg"} alt="" />
+          <img {...avatar(currentUser.avatar)} alt="" />
           <div className="who">
             <h1 id="profile-title">{currentUser.username}</h1>
             <p>{currentUser.email}</p>
@@ -60,11 +62,12 @@ function ProfilePage() {
               Post a listing
             </Link>
           </div>
-          <Suspense fallback={<p className="status">Loading...</p>}>
+          <Suspense fallback={<LoadingList place="yours" count={2} label="Loading your listings…" />}>
             <Await resolve={post.postResponse} errorElement={loadError}>
               {(postResponse) => (
                 <List
                   posts={postResponse.data.userPosts}
+                  place="yours"
                   headingLevel={3}
                   empty={<p className="empty">You haven&apos;t listed a home yet.</p>}
                 />
@@ -76,11 +79,12 @@ function ProfilePage() {
           <div className="title">
             <h2 id="saved-title">Saved homes</h2>
           </div>
-          <Suspense fallback={<p className="status">Loading...</p>}>
+          <Suspense fallback={<LoadingList place="saved" count={2} label="Loading your saved homes…" />}>
             <Await resolve={post.postResponse} errorElement={loadError}>
               {(postResponse) => (
                 <List
                   posts={postResponse.data.savedPosts}
+                  place="saved"
                   headingLevel={3}
                   empty={
                     <p className="empty">

@@ -1,6 +1,7 @@
 import prisma from "../lib/prisma.js";
 import { findMyChat, markRead } from "../lib/chats.js";
 import { checkId, HttpError, sendError } from "../lib/http.js";
+import { sendUnreadCount } from "../lib/liveChat.js";
 
 export const getChats = async (req, res) => {
   const tokenUserId = req.userId;
@@ -15,19 +16,33 @@ export const getChats = async (req, res) => {
       orderBy: { createdAt: "desc" },
     });
 
-    // The other person in each chat, all in one query (it was one per chat).
+    // The other person in each chat, all in one query (it was one per chat),
+    // and when each chat's last message was written.
     const otherId = (chat) => chat.userIDs.find((id) => id !== tokenUserId);
-    const people = await prisma.user.findMany({
-      where: { id: { in: chats.map(otherId).filter(Boolean) } },
-      select: {
-        id: true,
-        username: true,
-        avatar: true,
-      },
-    });
+    const [people, latest] = await Promise.all([
+      prisma.user.findMany({
+        where: { id: { in: chats.map(otherId).filter(Boolean) } },
+        select: {
+          id: true,
+          username: true,
+          avatar: true,
+        },
+      }),
+      prisma.message.groupBy({
+        by: ["chatId"],
+        where: { chatId: { in: chats.map((chat) => chat.id) } },
+        _max: { createdAt: true },
+      }),
+    ]);
     for (const chat of chats) {
       chat.receiver = people.find((person) => person.id === otherId(chat)) ?? null;
     }
+
+    // Most recent conversation first: by its last message, or by when it
+    // was started if it has none yet.
+    const lastAt = new Map(latest.map((row) => [row.chatId, row._max.createdAt]));
+    const activity = (chat) => (lastAt.get(chat.id) ?? chat.createdAt).getTime();
+    chats.sort((a, b) => activity(b) - activity(a));
 
     // A chat whose other person no longer exists can't be shown.
     res.status(200).json(chats.filter((chat) => chat.receiver));
@@ -48,7 +63,8 @@ export const getChat = async (req, res) => {
         },
       },
     });
-    await markRead(chat, tokenUserId);
+    // The user's other tabs learn the lower unread count too.
+    if (await markRead(chat, tokenUserId)) sendUnreadCount(tokenUserId);
 
     res.status(200).json(chat);
   } catch (err) {
@@ -97,7 +113,7 @@ export const readChat = async (req, res) => {
 
   try {
     const chat = await findMyChat(req.params.id, tokenUserId);
-    await markRead(chat, tokenUserId);
+    if (await markRead(chat, tokenUserId)) sendUnreadCount(tokenUserId);
     res.status(200).json({ message: "Chat marked as read" });
   } catch (err) {
     sendError(res, err, "Failed to read chat!");

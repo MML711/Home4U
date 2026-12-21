@@ -26,9 +26,9 @@ function checkDescription(value) {
   return desc;
 }
 
-// Checks a listing as the New Post form sends it ({ postData, postDetail })
-// and returns only the fields a listing has, cleaned. Anything else in the
-// request (an id, an owner, a date) is ignored.
+// Checks a listing as the listing form sends it ({ postData, postDetail }),
+// new or edited, and returns only the fields a listing has, cleaned.
+// Anything else in the request (an id, an owner, a date) is ignored.
 export function checkListing({ postData, postDetail } = {}) {
   if (!postData || typeof postData !== "object" || !postDetail || typeof postDetail !== "object") {
     throw new HttpError(400, "The listing's details are missing");

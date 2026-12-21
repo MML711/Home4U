@@ -1,9 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Images, X } from "lucide-react";
+import { photo } from "../../lib/photos";
 import "./slider.scss";
 
 // How many photos show beside the first one; the viewer has them all.
 const SIDE_PHOTOS = 3;
+
+// The copies each place loads. The page is at most 1120px wide inside its
+// margins: the first photo takes two thirds of that, or all of it if it's
+// the only one, and the photos beside it a third. Phones show the first.
+const BIG = [800, 1200, 1600];
+const BIG_SIZES = "(max-width: 738px) 100vw, (max-width: 1200px) 66vw, 740px";
+const ONLY_SIZES = "(max-width: 1200px) 100vw, 1120px";
+const SIDE = [400, 800];
+const SIDE_SIZES = "(max-width: 1200px) 33vw, 370px";
+const VIEWER = [1200, 2000];
 
 // A listing's photos, and a full-screen viewer. In the viewer the arrow
 // keys change photo, Escape closes it, and Tab stays inside it.
@@ -74,7 +85,7 @@ function Slider({ images, title }) {
             </button>
           )}
           <div className="imgContainer">
-            <img src={images[imageIndex]} alt={`Photo ${imageIndex + 1} of ${count}`} />
+            <img {...photo(images[imageIndex], VIEWER, "100vw")} alt={`Photo ${imageIndex + 1} of ${count}`} />
           </div>
           {count > 1 && (
             <button type="button" className="arrow" onClick={() => step(1)} aria-label="Next photo">
@@ -96,7 +107,7 @@ function Slider({ images, title }) {
         onClick={(e) => open(0, e)}
         aria-label={count > 1 ? `Show all ${count} photos` : "Open the photo"}
       >
-        <img src={images[0]} alt="" />
+        <img {...photo(images[0], BIG, side.length ? BIG_SIZES : ONLY_SIZES)} alt="" />
         {count > 1 && (
           <span className="count" aria-hidden="true">
             <Images size={16} />
@@ -113,7 +124,7 @@ function Slider({ images, title }) {
               onClick={(e) => open(index + 1, e)}
               aria-label={`Open photo ${index + 2} of ${count}`}
             >
-              <img src={image} alt="" />
+              <img {...photo(image, SIDE, SIDE_SIZES)} alt="" />
               {index === side.length - 1 && hidden > 0 && (
                 <span className="more" aria-hidden="true">+{hidden}</span>
               )}

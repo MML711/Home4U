@@ -2,7 +2,8 @@ import "./singlePage.scss";
 import Slider from "../../components/slider/Slider";
 import Map from "../../components/map/Map";
 import Price from "../../components/price/Price";
-import { useLoaderData } from "react-router-dom";
+import DeleteListing from "../../components/deleteListing/DeleteListing";
+import { Link, useLoaderData, useNavigate } from "react-router-dom";
 import DOMPurify from "dompurify";
 import {
   Bath,
@@ -13,13 +14,16 @@ import {
   MapPin,
   MessageSquare,
   PawPrint,
+  Pencil,
   Plug,
   Ruler,
+  Trash2,
   Utensils,
   Wallet,
 } from "lucide-react";
 import { distance, plural, TYPE_LABELS } from "../../lib/format";
 import { useListingActions } from "../../lib/useListingActions";
+import { avatar } from "../../lib/photos";
 
 const UTILITIES = {
   owner: "Owner is responsible",
@@ -53,10 +57,12 @@ function Feature({ Icon, label, value }) {
 }
 
 // The photos and title across the top; below them the details, and beside
-// them the price, the owner and the buttons, which stay in view.
+// them the price, the owner and the buttons, which stay in view. On your
+// own listing the buttons change it instead.
 function Listing({ post }) {
   const detail = post.postDetail;
   const { saved, isSaving, error, isOwn, toggleSave, messageOwner } = useListingActions(post);
+  const navigate = useNavigate();
 
   const general = [
     { Icon: Plug, label: "Utilities", value: UTILITIES[detail.utilities] ?? NOT_GIVEN },
@@ -145,28 +151,43 @@ function Listing({ post }) {
             <span className={`tag ${post.type}`}>{TYPE_LABELS[post.type]}</span>
           </div>
           <div className="user">
-            <img src={post.user.avatar || "/noavatar.jpg"} alt="" />
+            <img {...avatar(post.user.avatar)} alt="" />
             <div>
-              <span className="label">Listed by</span>
+              <span className="label">{isOwn ? "Your listing" : "Listed by"}</span>
               <span className="name">{post.user.username}</span>
             </div>
           </div>
           <div className="buttons">
-            {!isOwn && (
-              <button className="message" onClick={messageOwner}>
-                <MessageSquare size={18} />
-                Send a message
-              </button>
+            {isOwn ? (
+              <>
+                <Link className="edit" to={`/${post.id}/edit`}>
+                  <Pencil size={18} />
+                  Edit listing
+                </Link>
+                {/* The profile then takes this page's place: Back doesn't
+                    return to a listing that's gone. */}
+                <DeleteListing post={post} className="delete" onDeleted={() => navigate("/profile", { replace: true })}>
+                  <Trash2 size={18} />
+                  Delete listing
+                </DeleteListing>
+              </>
+            ) : (
+              <>
+                <button className="message" onClick={messageOwner}>
+                  <MessageSquare size={18} />
+                  Send a message
+                </button>
+                <button
+                  className={saved ? "save saved" : "save"}
+                  onClick={toggleSave}
+                  disabled={isSaving}
+                  aria-pressed={saved}
+                >
+                  <Bookmark size={18} fill={saved ? "currentColor" : "none"} />
+                  {saved ? "Saved" : "Save this home"}
+                </button>
+              </>
             )}
-            <button
-              className={saved ? "save saved" : "save"}
-              onClick={toggleSave}
-              disabled={isSaving}
-              aria-pressed={saved}
-            >
-              <Bookmark size={18} fill={saved ? "currentColor" : "none"} />
-              {saved ? "Saved" : "Save this home"}
-            </button>
           </div>
           {error && <p className="error" role="alert">{error}</p>}
         </aside>

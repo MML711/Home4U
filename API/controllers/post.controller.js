@@ -123,29 +123,71 @@ export const addPost = async (req, res) => {
     }
 };
 
-export const deletePost = async (req, res) => {
-    const tokenUserId = req.userId;
+// The id of a listing this user may change: 400 for an id that can't
+// exist, 404 for a missing listing, 403 for someone else's.
+async function ownListingId(rawId, userId) {
+    const id = checkId(rawId, "listing id");
+    const post = await prisma.post.findUnique({ where: { id }, select: { userId: true } });
+    if (!post) throw new HttpError(404, "Listing not found");
+    if (post.userId !== userId) throw new HttpError(403, "You can only change your own listings");
+    return id;
+}
 
+// Prisma's "record not found": the listing went (e.g. deleted in another
+// tab) between the owner check and the write.
+const goneMeanwhile = (err) =>
+    err?.code === "P2025" ? new HttpError(404, "Listing not found") : err;
+
+// MongoDB cancels a transaction when another write reaches the same
+// documents at the same moment (P2034): a second delete from another tab,
+// or someone saving the listing. Trying again then deletes it, or finds it
+// already gone.
+async function retryOnConflict(write, tries = 3) {
+    for (let attempt = 1; ; attempt++) {
+        try {
+            return await write();
+        } catch (err) {
+            if (err?.code !== "P2034" || attempt >= tries) throw err;
+        }
+    }
+}
+
+// The edit form sends the whole listing, checked as a new one is. The owner
+// and the date it was posted stay as they were.
+export const updatePost = async (req, res) => {
     try {
-        const id = checkId(req.params.id, "listing id");
-        const post = await prisma.post.findUnique({
-            where: {id}
+        const id = await ownListingId(req.params.id, req.userId);
+        const { post, detail } = checkListing(req.body);
+        const updated = await prisma.post.update({
+            where: { id },
+            data: {
+                ...post,
+                // Every listing has details; one that somehow had none gets them.
+                postDetail: { upsert: { create: detail, update: detail } },
+            },
+            include: { postDetail: true },
         });
+        res.status(200).json(updated);
+    } catch (err) {
+        sendError(res, goneMeanwhile(err), "Failed to update post!");
+    }
+};
 
-        if (!post) throw new HttpError(404, "Listing not found");
-        if (post.userId !== tokenUserId) return res.status(403).json({ message: "Not Authorized!" });
+export const deletePost = async (req, res) => {
+    try {
+        const id = await ownListingId(req.params.id, req.userId);
 
         // Prisma refuses to delete a listing that still has details, so the
         // details and everyone's saves of it go first, in one transaction:
         // all or nothing.
-        await prisma.$transaction([
+        await retryOnConflict(() => prisma.$transaction([
             prisma.savedPost.deleteMany({ where: { postId: id } }),
             prisma.postDetail.deleteMany({ where: { postId: id } }),
             prisma.post.delete({ where: { id } }),
-        ]);
+        ]));
 
         res.status(200).json({message: "Post deleted!"});
     } catch (err) {
-        sendError(res, err, "Failed to delete post!");
+        sendError(res, goneMeanwhile(err), "Failed to delete post!");
     }
 };

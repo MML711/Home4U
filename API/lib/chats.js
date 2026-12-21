@@ -27,10 +27,23 @@ async function updateChat(chatId, update) {
 
 // Adds the user to the chat's read list, once, even when several tabs mark
 // it at the same moment. (The other person stays on it: they've read their
-// own message.)
+// own message.) Says whether anything changed.
 export async function markRead(chat, userId) {
-  if (chat.seenBy.includes(userId)) return;
+  if (chat.seenBy.includes(userId)) return false;
   await updateChat(chat.id, { $addToSet: { seenBy: { $oid: userId } } });
+  return true;
+}
+
+// How many of the user's chats have a message they haven't read (the
+// badge). A chat that was started but has no message yet doesn't count.
+export function unreadCount(userId) {
+  return prisma.chat.count({
+    where: {
+      userIDs: { has: userId },
+      NOT: { seenBy: { has: userId } },
+      lastMessage: { not: null },
+    },
+  });
 }
 
 // After a new message: it becomes the chat's preview, and only the sender

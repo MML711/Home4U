@@ -1,22 +1,28 @@
 import "./listingForm.scss";
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
 import UploadWidget from "../uploadWidget/UploadWidget";
 import { X } from "lucide-react";
 import { errorMessage } from "../../lib/apiRequest";
 import { metresToMiles, milesToMetres } from "../../lib/format";
+import { thumbnail } from "../../lib/photos";
 
 // As in API/lib/listing.js, which checks everything again.
 const MAX_PHOTOS = 10;
 
+// The editor (Quill 2) gives every space as "&nbsp;", which stops a long
+// description from wrapping on the listing page. Plain spaces go instead.
+const plainSpaces = (html) => html.replaceAll("&nbsp;", " ");
+
 // The editor's "empty" is "<p><br></p>".
-const isEmptyHtml = (html) => html.replace(/<[^>]*>/g, "").trim() === "";
+const isEmptyHtml = (html) => plainSpaces(html).replace(/<[^>]*>/g, "").trim() === "";
 
 // The form for a new listing, or for editing one (pass `listing`).
 // onSubmit gets { postData, postDetail } as the API expects them; if it
-// throws, the form shows why.
-function ListingForm({ title, submitLabel, listing, onSubmit }) {
+// throws, the form shows why. cancelTo: where Cancel goes, if there's one.
+function ListingForm({ title, submitLabel, listing, onSubmit, cancelTo }) {
   const detail = listing?.postDetail ?? {};
   const [desc, setDesc] = useState(detail.desc ?? "");
   const [images, setImages] = useState(listing?.images ?? []);
@@ -73,7 +79,7 @@ function ListingForm({ title, submitLabel, listing, onSubmit }) {
           images,
         },
         postDetail: {
-          desc,
+          desc: plainSpaces(desc),
           utilities: inputs.utilities,
           pet: inputs.pet,
           income: inputs.income,
@@ -215,7 +221,7 @@ function ListingForm({ title, submitLabel, listing, onSubmit }) {
             <div className="photos">
               {images.map((image, index) => (
                 <div className="photo" key={image + index}>
-                  <img src={image} alt={`Photo ${index + 1}`} />
+                  <img {...thumbnail(image, 500)} alt={`Photo ${index + 1}`} />
                   <button type="button" onClick={() => removeImage(index)} aria-label={`Remove photo ${index + 1}`}>
                     <X size={16} />
                   </button>
@@ -232,6 +238,7 @@ function ListingForm({ title, submitLabel, listing, onSubmit }) {
             <button className="sendButton" disabled={isSending}>
               {isSending ? "Saving..." : submitLabel}
             </button>
+            {cancelTo && <Link to={cancelTo} className="cancel">Cancel</Link>}
             {error && <p className="error" role="alert">{error}</p>}
           </div>
         </form>
