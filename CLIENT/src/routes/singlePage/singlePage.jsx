@@ -15,7 +15,6 @@ function SinglePage() {
 
   const handleSave = async () => {
     setSaved(prev => !prev);
-    console.log(saved);
 
     if (!currentUser) {
       navigate("/login");

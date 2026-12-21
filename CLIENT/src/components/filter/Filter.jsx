@@ -20,7 +20,7 @@ function Filter() {
     });
   };
 
-  const handleFilter = (e) => {
+  const handleFilter = () => {
     setSearchParams(query);
   };
 

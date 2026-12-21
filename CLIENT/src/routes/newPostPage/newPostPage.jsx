@@ -1,12 +1,12 @@
 import { useState } from "react";
 import "./newPostPage.scss";
-import ReactQuill from "react-quill";
-import "react-quill/dist/quill.snow.css"
+import ReactQuill from "react-quill-new";
+import "react-quill-new/dist/quill.snow.css";
 import { useNavigate } from "react-router-dom";
 import apiRequest from "../../lib/apiRequest";
 import UploadWidget from "../../components/uploadWidget/UploadWidget";
 
-function newPostPage() {
+function NewPostPage() {
     const [value, setValue] = useState("");
     const [images, setImages] = useState([]);
     const [error, setError] = useState("");
@@ -168,4 +168,4 @@ function newPostPage() {
     )
 }
 
-export default newPostPage;
+export default NewPostPage;

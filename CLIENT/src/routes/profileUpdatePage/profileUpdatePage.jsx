@@ -5,7 +5,7 @@ import apiRequest from "../../lib/apiRequest";
 import { useNavigate } from "react-router-dom";
 import UploadWidget from "../../components/uploadWidget/UploadWidget";
 
-function profileUpdatePage() {
+function ProfileUpdatePage() {
   const [error, setError] = useState("");
   const { currentUser, updateUser } = useContext(AuthContext);
   const [avatar, setAvatar] = useState([]);
@@ -104,4 +104,4 @@ function profileUpdatePage() {
   );
 }
 
-export default profileUpdatePage;
+export default ProfileUpdatePage;

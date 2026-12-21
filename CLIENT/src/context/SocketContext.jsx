@@ -16,7 +16,8 @@ export const SocketContextProvider = ({ children }) => {
   useEffect(() => {
     if (!userId) return;
     const newSocket = io(API_URL, { withCredentials: true });
-    setSocket(newSocket);
+    // Shared once connected (again after a reconnect: the same socket).
+    newSocket.on("connect", () => setSocket(newSocket));
     return () => {
       newSocket.disconnect();
       setSocket(null);
