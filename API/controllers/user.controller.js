@@ -74,7 +74,9 @@ export const savePost = async (req, res) => {
     });
 
     if (savedPost) {
-      await prisma.savedPost.delete({ where: { id: savedPost.id } });
+      // deleteMany: a second "unsave" at the same moment finds nothing left
+      // to remove, which is fine.
+      await prisma.savedPost.deleteMany({ where: { id: savedPost.id } });
       res.status(200).json({ message: "Post removed from saved list" });
     } else {
       await prisma.savedPost.create({
@@ -101,15 +103,20 @@ export const profilePosts = async (req, res) => {
     // Most recently saved first.
     const saved = await prisma.savedPost.findMany({
       where: { userId: tokenUserId },
-      include: { post: true },
+      select: { postId: true },
       orderBy: { createdAt: "desc" },
     });
+    // The listings are looked up on their own: a save made at the moment its
+    // listing was deleted can outlive it, and Prisma fails a whole query
+    // that includes a missing listing. Such a save is just left out.
+    const savedIds = saved.map((item) => item.postId);
+    const savedListings = await prisma.post.findMany({ where: { id: { in: savedIds } } });
+    const byId = new Map(savedListings.map((p) => [p.id, p]));
 
     // Each listing says whether you saved it, as in a search.
-    const savedIds = new Set(saved.map((item) => item.postId));
     res.status(200).json({
-      userPosts: userPosts.map((p) => ({ ...p, isSaved: savedIds.has(p.id) })),
-      savedPosts: saved.map((item) => ({ ...item.post, isSaved: true })),
+      userPosts: userPosts.map((p) => ({ ...p, isSaved: byId.has(p.id) })),
+      savedPosts: savedIds.filter((id) => byId.has(id)).map((id) => ({ ...byId.get(id), isSaved: true })),
     });
   } catch (err) {
     sendError(res, err, "Failed to get profile post!");

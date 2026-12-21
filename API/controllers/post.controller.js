@@ -138,6 +138,20 @@ async function ownListingId(rawId, userId) {
 const goneMeanwhile = (err) =>
     err?.code === "P2025" ? new HttpError(404, "Listing not found") : err;
 
+// MongoDB cancels a transaction when another write reaches the same
+// documents at the same moment (P2034): a second delete from another tab,
+// or someone saving the listing. Trying again then deletes it, or finds it
+// already gone.
+async function retryOnConflict(write, tries = 3) {
+    for (let attempt = 1; ; attempt++) {
+        try {
+            return await write();
+        } catch (err) {
+            if (err?.code !== "P2034" || attempt >= tries) throw err;
+        }
+    }
+}
+
 // The edit form sends the whole listing, checked as a new one is. The owner
 // and the date it was posted stay as they were.
 export const updatePost = async (req, res) => {
@@ -166,11 +180,11 @@ export const deletePost = async (req, res) => {
         // Prisma refuses to delete a listing that still has details, so the
         // details and everyone's saves of it go first, in one transaction:
         // all or nothing.
-        await prisma.$transaction([
+        await retryOnConflict(() => prisma.$transaction([
             prisma.savedPost.deleteMany({ where: { postId: id } }),
             prisma.postDetail.deleteMany({ where: { postId: id } }),
             prisma.post.delete({ where: { id } }),
-        ]);
+        ]));
 
         res.status(200).json({message: "Post deleted!"});
     } catch (err) {
