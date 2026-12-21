@@ -214,10 +214,14 @@ function Chat({ chats }) {
           </div>
           {error && <p className="error" role="alert">{error}</p>}
           <form onSubmit={handleSubmit} className="bottom">
+            {/* The keys, for screen readers: the box is one line tall, too
+                short to show them as well. */}
+            <p id="message-keys" className="visuallyHidden">Enter sends; Shift+Enter starts a new line.</p>
             <textarea
               name="text"
               aria-label="Your message"
-              placeholder="Write a message. Enter sends, Shift+Enter starts a new line."
+              aria-describedby="message-keys"
+              placeholder="Write a message"
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
                   e.preventDefault();
