@@ -14,7 +14,7 @@
 
     .item {
         @include field;
-        flex: 1 1 96px;
+        flex: 1 1 92px;
         min-width: 0;
 
         label {
@@ -29,6 +29,21 @@
         select {
             @include select;
             height: 44px;
+        }
+
+        // Room for each list's longest choice ("For sale", "Apartment")
+        // beside its arrow; bedrooms are "1+" to "5+". All on one row from
+        // a laptop's width up, with ~17px to spare.
+        &.type {
+            flex-basis: 108px;
+        }
+
+        &.property {
+            flex-basis: 128px;
+        }
+
+        &.bedrooms {
+            flex-basis: 80px;
         }
     }
 

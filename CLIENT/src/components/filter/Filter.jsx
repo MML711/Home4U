@@ -31,7 +31,7 @@ function Filter() {
           </div>
         </div>
         <div className="bottom">
-          <div className="item">
+          <div className="item type">
             <label htmlFor="type">Type</label>
             <select name="type" id="type" defaultValue={current("type")}>
               <option value="">Any</option>
@@ -39,7 +39,7 @@ function Filter() {
               <option value="rent">For rent</option>
             </select>
           </div>
-          <div className="item">
+          <div className="item property">
             <label htmlFor="property">Property</label>
             <select name="property" id="property" defaultValue={current("property")}>
               <option value="">Any</option>
@@ -73,7 +73,7 @@ function Filter() {
               defaultValue={current("maxPrice")}
             />
           </div>
-          <div className="item">
+          <div className="item bedrooms">
             <label htmlFor="bedroom">Bedrooms</label>
             <select name="bedroom" id="bedroom" defaultValue={current("bedroom")}>
               <option value="">Any</option>
