@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png">
+    <img src="docs/logo-light.png" alt="Home4U logo: a white house on a blue rounded square, and the word Home4U" width="274">
+  </picture>
+</p>
+
 # Home4U
 
 Home4U is a full-stack real-estate listings app. Visitors search homes to buy or rent across New York City and see each one on a map. Signed-in users save the homes they like, post and edit their own listings with photos, and message owners in a live chat.
