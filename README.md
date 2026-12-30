@@ -63,10 +63,12 @@ Live chat runs on the API's own server with Socket.IO. Only signed-in users can 
 
 Photos are uploaded from the browser straight to Cloudinary, with a signature from the API, and only their links are saved. Pages ask Cloudinary and Pexels for copies the size they're shown, so a card downloads a small copy rather than the original photo.
 
+In production the API also serves the built app from `CLIENT/dist/`, so the app, the API and the live chat share one address (see [Deployment](#deployment)).
+
 ```
 Home4U/
 ├── API/                    Express API, with the live chat
-│   ├── app.js              Entry point: CORS, routes, errors; starts the live chat
+│   ├── app.js              Entry point: CORS, routes, errors, the built app; starts the live chat
 │   ├── routes/             URL → handler, one file per resource
 │   ├── controllers/        Request handlers
 │   ├── middleware/         Sign-in check, rate limits
@@ -137,7 +139,7 @@ This adds four people with 11 homes across New York City, some saved homes and t
 | `maya.collins`  | An owner with 4 homes, talking to Sofia                     |
 | `tom.becker`    | An owner with 3 homes and 2 saved homes                     |
 
-Run it again to reset the demo data, or run `npm run db:seed -- --remove` to remove it. It only changes the demo accounts, and stops without changing anything if one of their usernames or emails belongs to someone else.
+Run it again to reset the demo data, or run `npm run db:seed -- --remove` to remove it. It only changes the demo accounts, and stops without changing anything if one of their usernames or emails belongs to someone else. Everyone shares the demo accounts, so their username, email, photo and password can't be changed; sign up to try that.
 
 ### 3. Turn on photo uploads (optional)
 
@@ -179,7 +181,7 @@ Open http://localhost:5173, and sign in with a demo account or sign up.
 | -------------------------- | ----------------------- | ------- |
 | `DATABASE_URL`             | `mongodb+srv://…/realestate` | MongoDB connection string, with the database name |
 | `JWT_SECRET_KEY`           | a long random string    | Signs and checks sign-in tokens |
-| `CLIENT_URL`               | `http://localhost:5173` | The app's address. The API and the live chat accept requests from this site only. It must match exactly, with no trailing slash. |
+| `CLIENT_URL`               | `http://localhost:5173` | The app's address. The API and the live chat accept requests from this site only. It must match exactly, with no trailing slash. On Render it can be left out: the service's own address (`RENDER_EXTERNAL_URL`) is used. |
 | `CLOUDINARY_CLOUD_NAME`    |                         | Cloudinary account, for photo uploads |
 | `CLOUDINARY_API_KEY`       |                         | Cloudinary API key (sent with each upload; not a secret) |
 | `CLOUDINARY_API_SECRET`    |                         | Cloudinary API secret, used only by the API to sign uploads |
@@ -192,7 +194,7 @@ Open http://localhost:5173, and sign in with a demo account or sign up.
 
 | Variable       | Example                 | Purpose |
 | -------------- | ----------------------- | ------- |
-| `VITE_API_URL` | `http://localhost:8800` | The API's address, with no trailing slash (default `http://localhost:8800`). Built into the app, so never put a secret here. |
+| `VITE_API_URL` | `http://localhost:8800` | The API's address, with no trailing slash. Without it, `http://localhost:8800` in development, and in a production build the address the app is served from. Built into the app, so never put a secret here. |
 
 ## Database
 
@@ -297,7 +299,7 @@ All endpoints are under `/api` and answer with JSON; errors are `{ "message": "�
 | Folder    | Command            | What it does |
 | --------- | ------------------ | ------------ |
 | `API/`    | `npm run dev`      | Runs the API in Node's watch mode, restarting when a file changes |
-| `API/`    | `npm start`        | Runs the API with Node, as a host does |
+| `API/`    | `npm start`        | Runs the API with Node, as a host does, and the built app too if `CLIENT/dist/` exists |
 | `API/`    | `npm run db:setup` | Creates the database's indexes from `prisma/schema.prisma` |
 | `API/`    | `npm run db:seed`  | Adds the demo data, or resets it. Add `-- --remove` to remove it |
 | `CLIENT/` | `npm run dev`      | Runs the Vite development server |
@@ -307,12 +309,45 @@ All endpoints are under `/api` and answer with JSON; errors are `{ "message": "�
 
 ## Deployment
 
-The API and the app deploy separately:
+Home4U runs as one web service: the API serves the built app, so the app, the API and the live chat share one address, and the sign-in cookie stays on the same site. These steps use [Render](https://render.com)'s free plan; any host that runs Node and allows WebSockets works the same way.
 
-- **Database:** a hosted MongoDB, such as an Atlas cluster. Run `npm run db:setup` against it once, and again after updating Home4U.
-- **API:** set `NODE_ENV=production`, `DATABASE_URL`, `JWT_SECRET_KEY`, `CLIENT_URL` (the deployed app's address), the four Cloudinary values and, behind the host's proxy, `TRUST_PROXY=1`. Start it with `npm start`. The live chat runs on the same server, so the host must allow WebSockets.
-- **App:** set `VITE_API_URL` to the deployed API's address *before* running `npm run build`, because Vite builds it into the app. Then serve `CLIENT/dist/` from any static host that sends `index.html` for every path, as single-page apps need.
-- **Same site:** the sign-in cookie is `SameSite=Lax`, so browsers only send it to an API on the same site as the app, for example `home4u.example.com` and `api.home4u.example.com`.
+**1. A database for the site.** In MongoDB Atlas, under **Database Access**, add a database user with a generated password and one privilege: `readWrite` on a new database, for example `home4u_demo`. Its connection string is your cluster's, with that user and the database name:
+
+```
+mongodb+srv://USER:PASSWORD@CLUSTER.mongodb.net/home4u_demo?retryWrites=true&w=majority
+```
+
+**2. The web service.** On Render, choose **New → Web Service**, connect the GitHub repository and fill in:
+
+| Setting        | Value |
+| -------------- | ----- |
+| Language       | Node |
+| Branch         | `main` |
+| Region         | The one nearest your Atlas cluster |
+| Root Directory | Leave empty |
+| Build Command  | `cd CLIENT && npm ci --include=dev && npm run build && cd ../API && npm ci && npm run db:setup` |
+| Start Command  | `cd API && npm run db:seed; npm start` |
+| Instance Type  | Free |
+
+Under **Environment Variables**, add:
+
+| Variable         | Value |
+| ---------------- | ----- |
+| `DATABASE_URL`   | The connection string from step 1 |
+| `JWT_SECRET_KEY` | A long random string (`API/.env.example` shows a command that makes one) |
+| `NODE_ENV`       | `production` |
+| `TRUST_PROXY`    | `1` |
+
+`CLIENT_URL` isn't needed: the API uses the service's own address. Without the four Cloudinary variables, photo uploads stay off, and the site says so where you'd upload. Render runs Node 22, from `.node-version`.
+
+**3. Let Render reach the database.** In the service's **Connect** menu, under **Outbound**, copy the IP ranges, and add each one in Atlas under **Network Access**. If the first deploy stopped at `npm run db:setup` because the database refused it, choose **Manual Deploy → Deploy latest commit**.
+
+What the commands do:
+
+- The build command builds the app, installs the API and creates the database's indexes, on every deploy. `--include=dev` is needed because `NODE_ENV=production` would otherwise make npm skip Vite, which builds the app.
+- The start command resets the demo data, then starts the server. On the free plan the service sleeps after 15 minutes without visitors, and starts again on the next visit (which takes about a minute), so each visitor after a quiet spell finds the demo accounts as the table above describes. Visitors' own accounts are left alone.
+
+**Separate hosts.** To serve the app from a static host instead, set `VITE_API_URL` to the API's address before `npm run build`, and `CLIENT_URL` to the app's address on the API. The sign-in cookie is `SameSite=Lax`, so the app and the API must be on the same site, for example `home4u.example.com` and `api.home4u.example.com`.
 
 ## Credits
 
