@@ -16,6 +16,17 @@ import { startLiveChat } from "./lib/liveChat.js";
 
 const app = express();
 
+// No other site may show these pages in a frame, where it could trick a
+// visitor into clicking (say) Delete. Browsers mustn't guess a file's type
+// from its content. And the server doesn't say what it runs on.
+app.disable("x-powered-by");
+app.use((req, res, next) => {
+  res.setHeader("Content-Security-Policy", "frame-ancestors 'none'");
+  res.setHeader("X-Frame-Options", "DENY"); // the same, for older browsers
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  next();
+});
+
 // Behind a host's proxy, every request seems to come from the proxy, so the
 // sign-in limits would lump all visitors together. TRUST_PROXY=1 makes
 // Express read the visitor's address from the first proxy.
