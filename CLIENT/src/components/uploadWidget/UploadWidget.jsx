@@ -7,7 +7,8 @@ import apiRequest, { errorMessage } from "../../lib/apiRequest";
 // the link of each uploaded photo. The Cloudinary account comes from the
 // API, which also signs each upload, so only signed-in users can upload.
 // options: the widget's own settings (folder, multiple, ...).
-function UploadWidget({ options, onUpload, label = "Upload photos", disabled = false }) {
+// onUnavailable: called if this site has photo uploads turned off.
+function UploadWidget({ options, onUpload, onUnavailable, label = "Upload photos", disabled = false }) {
   // Cloudinary's widget script is loaded once per page, on first use.
   const [loaded, setLoaded] = useState(() => Boolean(window.cloudinary));
   const [account, setAccount] = useState(null);
@@ -15,9 +16,11 @@ function UploadWidget({ options, onUpload, label = "Upload photos", disabled = f
   const widgetRef = useRef(null);
   // The widget keeps the callback it was created with; this one is current.
   const onUploadRef = useRef(onUpload);
+  const onUnavailableRef = useRef(onUnavailable);
 
   useEffect(() => {
     onUploadRef.current = onUpload;
+    onUnavailableRef.current = onUnavailable;
   });
 
   useEffect(() => {
@@ -39,7 +42,16 @@ function UploadWidget({ options, onUpload, label = "Upload photos", disabled = f
     let current = true;
     apiRequest.get("/uploads/config").then(
       (res) => current && setAccount(res.data),
-      (err) => current && setError(errorMessage(err, "Photo uploads aren't available right now."))
+      (err) => {
+        if (!current) return;
+        // 503: the API has no Cloudinary account, so uploads are off on purpose.
+        if (err.response?.status === 503) {
+          setError("Photo uploads are turned off on this site.");
+          onUnavailableRef.current?.();
+        } else {
+          setError(errorMessage(err, "Photo uploads aren't available right now."));
+        }
+      }
     );
     return () => {
       current = false;

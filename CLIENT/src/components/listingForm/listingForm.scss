@@ -25,6 +25,16 @@
       }
     }
 
+    // Photo uploads are off, so a new listing can't be posted.
+    .notice {
+      margin-bottom: 20px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      background-color: var(--accent-soft);
+      color: var(--ink);
+      font-weight: 500;
+    }
+
     form {
       display: grid;
       grid-template-columns: minmax(0, 1fr) 360px;

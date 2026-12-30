@@ -28,6 +28,8 @@ function ListingForm({ title, submitLabel, listing, onSubmit, cancelTo }) {
   const [images, setImages] = useState(listing?.images ?? []);
   const [error, setError] = useState("");
   const [isSending, setIsSending] = useState(false);
+  // Every listing needs a photo, so without uploads a new one can't be posted.
+  const [uploadsOff, setUploadsOff] = useState(false);
 
   // Quill's editor and its "Normal" style picker have no names for screen
   // readers; give them some.
@@ -99,6 +101,12 @@ function ListingForm({ title, submitLabel, listing, onSubmit, cancelTo }) {
     <div className="listingForm">
       <div className="formContainer">
         <h1>{title}</h1>
+        {uploadsOff && !listing && (
+          <p className="notice" role="status">
+            Photo uploads are turned off on this site, and every listing needs at least one photo, so new
+            listings can&apos;t be posted here.
+          </p>
+        )}
         <form onSubmit={handleSubmit}>
           <fieldset>
             <legend>The basics</legend>
@@ -231,6 +239,7 @@ function ListingForm({ title, submitLabel, listing, onSubmit, cancelTo }) {
             <UploadWidget
               options={{ multiple: true, maxFiles: MAX_PHOTOS, folder: "posts" }}
               onUpload={addImage}
+              onUnavailable={() => setUploadsOff(true)}
               disabled={images.length >= MAX_PHOTOS}
             />
           </fieldset>
