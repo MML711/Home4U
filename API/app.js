@@ -1,4 +1,7 @@
 import "./lib/loadEnv.js"; // must stay first: other imports read process.env
+import path from "node:path";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -45,6 +48,34 @@ app.use("/api/posts", postRoute);
 app.use("/api/chats", chatRoute);
 app.use("/api/messages", messageRoute);
 app.use("/api/uploads", uploadRoute);
+
+// The built website (npm run build in CLIENT). When it's there, the API
+// serves it too, so one server runs the whole app at one address, which is
+// how it's hosted. In development, Vite serves the website instead.
+const websiteDir = fileURLToPath(new URL("../CLIENT/dist", import.meta.url));
+const websitePage = path.join(websiteDir, "index.html");
+if (existsSync(websitePage)) {
+  app.use(
+    express.static(websiteDir, {
+      index: false, // the page itself comes from below
+      // Built files have their content's fingerprint in their name, so they
+      // can be kept for a year. Anything else is checked again each time.
+      setHeaders: (res, file) => {
+        const built = file.startsWith(path.join(websiteDir, "assets") + path.sep);
+        res.setHeader("Cache-Control", built ? "public, max-age=31536000, immutable" : "no-cache");
+      },
+    })
+  );
+  // Every page address (/, /list, /profile, a listing's id...) gets the app,
+  // which then shows that page. Not the API, and not a missing file (a name
+  // with an extension), which should stay a 404.
+  app.use((req, res, next) => {
+    const isApi = req.path === "/api" || req.path.startsWith("/api/");
+    const isPage = (req.method === "GET" || req.method === "HEAD") && !isApi && !path.extname(req.path);
+    if (!isPage || !req.accepts("html")) return next();
+    res.sendFile(websitePage, { headers: { "Cache-Control": "no-cache" } });
+  });
+}
 
 // No route matched.
 app.use((req, res) => {
