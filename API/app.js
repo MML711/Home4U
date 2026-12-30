@@ -34,8 +34,9 @@ const proxyHops = Number(process.env.TRUST_PROXY);
 if (proxyHops > 0) app.set("trust proxy", proxyHops);
 
 // Only the client's own site may call the API with the sign-in cookie.
-// Without CLIENT_URL no site may (fail closed), and we say so.
-const clientUrl = process.env.CLIENT_URL;
+// On Render, that's the service's own address unless CLIENT_URL says
+// otherwise. Without either, no site may (fail closed), and we say so.
+const clientUrl = process.env.CLIENT_URL || process.env.RENDER_EXTERNAL_URL;
 if (!clientUrl) {
   console.warn("CLIENT_URL is not set: browsers will refuse every request from the client.");
 }
