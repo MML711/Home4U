@@ -94,7 +94,8 @@ async function seed() {
   const kept = [];
   const postId = {};
   for (const listing of listings) {
-    const { post, detail } = checkListing(listing); // the API's own rules
+    // The API's own rules, with the demo homes' photos from demo-data.js.
+    const { post, detail } = checkListing(listing, { allowedPhotos: listing.postData.images });
     const userId = user[listing.owner];
     const createdAt = daysAgo(listing.daysAgo);
     const existing = await prisma.post.findFirst({ where: { userId, title: post.title }, select: { id: true } });

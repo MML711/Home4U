@@ -123,14 +123,14 @@ export const addPost = async (req, res) => {
     }
 };
 
-// The id of a listing this user may change: 400 for an id that can't
-// exist, 404 for a missing listing, 403 for someone else's.
-async function ownListingId(rawId, userId) {
+// A listing this user may change, as { id, userId, images }: 400 for an id
+// that can't exist, 404 for a missing listing, 403 for someone else's.
+async function ownListing(rawId, userId) {
     const id = checkId(rawId, "listing id");
-    const post = await prisma.post.findUnique({ where: { id }, select: { userId: true } });
+    const post = await prisma.post.findUnique({ where: { id }, select: { id: true, userId: true, images: true } });
     if (!post) throw new HttpError(404, "Listing not found");
     if (post.userId !== userId) throw new HttpError(403, "You can only change your own listings");
-    return id;
+    return post;
 }
 
 // Prisma's "record not found": the listing went (e.g. deleted in another
@@ -152,12 +152,13 @@ async function retryOnConflict(write, tries = 3) {
     }
 }
 
-// The edit form sends the whole listing, checked as a new one is. The owner
-// and the date it was posted stay as they were.
+// The edit form sends the whole listing, checked as a new one is, except
+// that the photos it already has may stay. The owner and the date it was
+// posted stay as they were.
 export const updatePost = async (req, res) => {
     try {
-        const id = await ownListingId(req.params.id, req.userId);
-        const { post, detail } = checkListing(req.body);
+        const { id, images } = await ownListing(req.params.id, req.userId);
+        const { post, detail } = checkListing(req.body, { allowedPhotos: images });
         const updated = await prisma.post.update({
             where: { id },
             data: {
@@ -175,7 +176,7 @@ export const updatePost = async (req, res) => {
 
 export const deletePost = async (req, res) => {
     try {
-        const id = await ownListingId(req.params.id, req.userId);
+        const { id } = await ownListing(req.params.id, req.userId);
 
         // Prisma refuses to delete a listing that still has details, so the
         // details and everyone's saves of it go first, in one transaction:

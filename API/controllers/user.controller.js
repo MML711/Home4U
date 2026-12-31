@@ -5,7 +5,8 @@ import { checkId, HttpError, sendError } from "../lib/http.js";
 import { startSession } from "../lib/session.js";
 import { endLiveSessions } from "../lib/liveChat.js";
 import { unreadCount } from "../lib/chats.js";
-import { checkEmail, checkImageUrl, checkNewPassword, checkUsername } from "../lib/validate.js";
+import { checkEmail, checkNewPassword, checkUsername } from "../lib/validate.js";
+import { checkPhoto } from "../lib/photos.js";
 
 // Updates only your own username, email, photo and password. Any other field
 // in the request is ignored. The shared demo accounts can't be changed.
@@ -22,7 +23,7 @@ export const updateUser = async (req, res) => {
     const data = {};
     if (username !== undefined) data.username = checkUsername(username);
     if (email !== undefined) data.email = checkEmail(email);
-    if (avatar) data.avatar = checkImageUrl(avatar, "Photo");
+    if (avatar) data.avatar = checkPhoto(avatar, "Photo", { samples: false });
     await checkAvailable(data, id);
 
     // A new password needs the current one, and ends every other session,
