@@ -139,9 +139,9 @@ const goneMeanwhile = (err) =>
     err?.code === "P2025" ? new HttpError(404, "Listing not found") : err;
 
 // MongoDB cancels a transaction when another write reaches the same
-// documents at the same moment (P2034): a second delete from another tab,
-// or someone saving the listing. Trying again then deletes it, or finds it
-// already gone.
+// documents at the same moment (P2034): a second delete or edit from
+// another tab, or someone saving the listing. Trying again then makes the
+// change, or finds the listing already gone.
 async function retryOnConflict(write, tries = 3) {
     for (let attempt = 1; ; attempt++) {
         try {
@@ -159,7 +159,10 @@ export const updatePost = async (req, res) => {
     try {
         const { id, images } = await ownListing(req.params.id, req.userId);
         const { post, detail } = checkListing(req.body, { allowedPhotos: images });
-        const updated = await prisma.post.update({
+        // The listing and its details are written together, in one
+        // transaction, so an edit from another tab at the same moment can
+        // cancel it (P2034); it's then tried again.
+        const updated = await retryOnConflict(() => prisma.post.update({
             where: { id },
             data: {
                 ...post,
@@ -167,7 +170,7 @@ export const updatePost = async (req, res) => {
                 postDetail: { upsert: { create: detail, update: detail } },
             },
             include: { postDetail: true },
-        });
+        }));
         res.status(200).json(updated);
     } catch (err) {
         sendError(res, goneMeanwhile(err), "Failed to update post!");
