@@ -167,6 +167,24 @@ export const listings = [
   },
 ];
 
+// Photos anyone can pick for a listing on a site with photo uploads turned
+// off, such as the hosted demo: 12 of the demo homes' photos, each with a
+// description for people who can't see it.
+export const samplePhotos = [
+  [8031873, "White house with a black front door"],
+  [14686150, "Modern dark house among trees"],
+  [36110470, "Apartment building with balconies"],
+  [6186821, "Living room with a sofa and a TV"],
+  [6588599, "Grey living room with a corner sofa"],
+  [1918291, "Loft living room with a green sofa"],
+  [20773076, "White kitchen with an island"],
+  [11704611, "Kitchen with blue tiles and a breakfast bar"],
+  [4819708, "Dark kitchen with open shelves"],
+  [11125417, "Bedroom with a white bed and a ceiling fan"],
+  [17386970, "Bedroom with a blue wall"],
+  [11018286, "Bedroom with a yellow throw on the bed"],
+].map(([id, description]) => ({ url: photo(id), description }));
+
 // Who saved which listing (by title), and how long ago.
 export const saves = [
   { who: "sofia", title: "Bright two-bedroom in the East Village", daysAgo: 1 },
