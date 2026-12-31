@@ -13,6 +13,8 @@ function UploadWidget({ options, onUpload, onUnavailable, label = "Upload photos
   const [loaded, setLoaded] = useState(() => Boolean(window.cloudinary));
   const [account, setAccount] = useState(null);
   const [error, setError] = useState("");
+  // Photo uploads are turned off on this site, on purpose.
+  const [off, setOff] = useState(false);
   const widgetRef = useRef(null);
   // The widget keeps the callback it was created with; this one is current.
   const onUploadRef = useRef(onUpload);
@@ -46,7 +48,7 @@ function UploadWidget({ options, onUpload, onUnavailable, label = "Upload photos
         if (!current) return;
         // 503: the API has no Cloudinary account, so uploads are off on purpose.
         if (err.response?.status === 503) {
-          setError("Photo uploads are turned off on this site.");
+          setOff(true);
           onUnavailableRef.current?.();
         } else {
           setError(errorMessage(err, "Photo uploads aren't available right now."));
@@ -89,7 +91,7 @@ function UploadWidget({ options, onUpload, onUnavailable, label = "Upload photos
     widgetRef.current.open();
   };
 
-  const settled = loaded && (account || error);
+  const settled = off || (loaded && (account || error));
   return (
     <div className="uploadWidget">
       <button
@@ -101,6 +103,7 @@ function UploadWidget({ options, onUpload, onUnavailable, label = "Upload photos
         <ImagePlus size={18} />
         {settled ? label : "Loading..."}
       </button>
+      {off && <p className="note">Photo uploads are turned off on this site.</p>}
       {error && <p className="error" role="alert">{error}</p>}
     </div>
   );
