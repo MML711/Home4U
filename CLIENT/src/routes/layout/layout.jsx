@@ -1,6 +1,7 @@
 import "./layout.scss";
 import Navbar from "../../components/navbar/Navbar";
 import Toast from "../../components/toast/Toast";
+import WakeNotice from "../../components/wakeNotice/WakeNotice";
 import { Navigate, Outlet, ScrollRestoration, useLocation } from "react-router-dom";
 import { useContext } from "react";
 import { AuthContext } from "../../context/AuthContext";
@@ -17,6 +18,7 @@ function Layout() {
         <Outlet />
       </main>
       <Toast />
+      <WakeNotice />
       {/* Pages scroll with the window: a new page opens at the top, and
           Back and Forward return to where you were. */}
       <ScrollRestoration />

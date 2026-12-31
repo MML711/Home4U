@@ -1,0 +1,56 @@
+@use "../../responsive.scss" as *;
+
+// Centred just below the header, above the page; like the Toast, it never
+// blocks clicks around it.
+.wakeNotice {
+  position: fixed;
+  z-index: 1100;
+  left: 50%;
+  top: calc(var(--header-height) + 12px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--gutter));
+  pointer-events: none;
+
+  p {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px;
+    border-radius: var(--radius-sm);
+    background-color: var(--ink);
+    color: white;
+    font-weight: 600;
+    box-shadow: var(--shadow-float);
+    animation: wake-in 0.2s ease-out;
+
+    .spinner {
+      flex: none;
+      animation: wake-spin 1s linear infinite;
+    }
+  }
+
+  @include sm {
+    width: calc(100vw - 2 * var(--gutter));
+  }
+}
+
+@keyframes wake-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes wake-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wakeNotice p,
+  .wakeNotice p .spinner {
+    animation: none;
+  }
+}
