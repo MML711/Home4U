@@ -13,7 +13,7 @@ It is built with React and Vite on the front end, and Node.js, Express, Prisma a
 
 <!--
   Live demo: add the link here once deployed, for example
-  **Live demo:** https://your-app.example.com
+  **Live demo:** https://your-app.example.com. It runs on a free server that sleeps when nobody's using it, so the first visit can take up to a minute while it wakes up.
 -->
 
 ![A tour of Home4U: searching from the home page for rentals up to $5,000, the four results beside a map of New York with price pins, a pin's popup, then the Bushwick loft's page and its photos, full screen](docs/screenshots/tour.gif)
@@ -38,7 +38,7 @@ The screenshots use the demo data from `npm run db:seed` (see [Getting started](
 - **Saved homes**: save a home from its card or its page; your profile lists the homes you've saved, most recent first.
 - **Your listings**: post a home with up to 10 photos and a formatted description, then edit or delete it from your profile. The API checks every field, and that the listing is yours, whatever the form sent.
 - **Messages**: message a home's owner from its page. Messages arrive live, your conversations move to the top when a new message comes in, and a badge counts the conversations you haven't read. Enter sends; Shift+Enter starts a new line.
-- **Photo uploads**: photos go straight from the browser to Cloudinary, signed by the API for signed-in users only, so nobody else can upload to the account.
+- **Photo uploads**: photos go straight from the browser to Cloudinary, signed by the API for signed-in users only, so nobody else can upload to the account. The API accepts only photos uploaded this way, or the sample photos, so nobody can show a picture from elsewhere on the site. With uploads turned off, as on the live demo, the listing form offers 12 sample photos instead.
 - **Fast pages**: photos are downloaded at the size they're shown, placeholder cards hold the page's shape while a list loads, and Back returns you to the same place in a list.
 - **Phones and keyboards**: the layout adapts to phones, and the pages are built for keyboards and screen readers, with a skip link, labelled controls and visible focus.
 
@@ -92,7 +92,7 @@ Home4U/
 
 - [Node.js](https://nodejs.org/) 22 or later, which includes npm
 - A MongoDB database. Prisma needs a replica set; a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster is one.
-- Optional: a free [Cloudinary](https://cloudinary.com/) account, to upload photos. You need it to post a listing or change your profile photo; everything else works without it, and the demo homes' photos come from Pexels.
+- Optional: a free [Cloudinary](https://cloudinary.com/) account, to upload photos. Without it, listings use the sample photos and profile photos can't be changed; everything else works, and the demo homes' photos come from Pexels.
 
 ### 1. Clone the repository
 
@@ -148,7 +148,7 @@ In the Cloudinary console:
 1. Under **Settings → Upload → Upload presets**, add a preset and set its signing mode to **Signed**, so only uploads the API signs are accepted.
 2. Under **Settings → API Keys**, find your cloud name, API key and API secret.
 
-Put the four values in `API/.env` (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` and `CLOUDINARY_UPLOAD_PRESET`). Until they're all set, the API turns uploads off and says so when it starts.
+Put the four values in `API/.env` (`CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` and `CLOUDINARY_UPLOAD_PRESET`). Until they're all set, the API turns uploads off and says so when it starts, and the listing form offers the sample photos instead.
 
 ### 4. Set up the frontend
 
@@ -277,10 +277,10 @@ All endpoints are under `/api` and answer with JSON; errors are `{ "message": "�
 | GET    | `/posts` | Search. Optional: `city`, `type` (`buy`, `rent`), `property`, `minPrice`, `maxPrice`, `bedroom` (at least), `limit` (the newest 1–50). For a signed-in visitor, each home says whether they saved it. |
 | GET    | `/posts/summary` | How many homes, areas and rentals there are, for the home page |
 | GET    | `/posts/:id` | One home, with its details and its owner's username and photo |
-| POST   | `/posts` | **Signed in.** Post a home: `postData` (with 1–10 photo links) and `postDetail` |
-| PUT    | `/posts/:id` | **Signed in.** Edit one of your homes (someone else's is a `403`) |
+| POST   | `/posts` | **Signed in.** Post a home: `postData` (with 1–10 photo links) and `postDetail`. Each photo must be uploaded to this site's Cloudinary account or be one of the sample photos. |
+| PUT    | `/posts/:id` | **Signed in.** Edit one of your homes (someone else's is a `403`). Photos it already has may stay; new ones follow the same rule. |
 | DELETE | `/posts/:id` | **Signed in.** Delete one of your homes |
-| PUT    | `/users/:id` | **Signed in, yourself only.** Change your username, email, photo or password. A new password needs `currentPassword`, and ends your other sessions. After 5 wrong current passwords it answers `429` for 15 minutes. |
+| PUT    | `/users/:id` | **Signed in, yourself only.** Change your username, email, photo (uploaded to this site's Cloudinary account) or password. A new password needs `currentPassword`, and ends your other sessions. After 5 wrong current passwords it answers `429` for 15 minutes. The demo accounts can't be changed (`403`). |
 | POST   | `/users/save` | **Signed in.** Save a home (`postId`), or unsave it if it's saved |
 | GET    | `/users/profilePosts` | **Signed in.** Your homes and your saved homes |
 | GET    | `/users/notification` | **Signed in.** How many of your conversations have a message you haven't read |
@@ -290,6 +290,7 @@ All endpoints are under `/api` and answer with JSON; errors are `{ "message": "�
 | PUT    | `/chats/read/:id` | **Signed in.** Mark one of your conversations read |
 | POST   | `/messages/:chatId` | **Signed in.** Send a message (up to 2,000 characters) in one of your conversations; the other person gets it live |
 | GET    | `/uploads/config` | **Signed in.** The Cloudinary account and preset for the upload widget; `503` if uploads aren't set up |
+| GET    | `/uploads/samples` | **Signed in.** The 12 sample photos a listing may use (`url`, `description`), for when uploads are off |
 | POST   | `/uploads/signature` | **Signed in.** Sign one upload (`paramsToSign`): only the preset, the `posts` or `avatars` folder, and a current timestamp. 100 per account per 15 minutes. |
 
 **Live chat events.** The Socket.IO connection is on the API's address and needs the same cookie. The server sends `getMessage` (a new message for you) and `unreadCount` (`{ number, at }`, your new unread count); browsers don't send any events.
@@ -338,14 +339,15 @@ Under **Environment Variables**, add:
 | `NODE_ENV`       | `production` |
 | `TRUST_PROXY`    | `1` |
 
-`CLIENT_URL` isn't needed: the API uses the service's own address. Without the four Cloudinary variables, photo uploads stay off, and the site says so where you'd upload. Render runs Node 22, from `.node-version`.
+`CLIENT_URL` isn't needed: the API uses the service's own address. Without the four Cloudinary variables, photo uploads stay off: the site says so where you'd upload, and listings use the sample photos. Render runs Node 22, from `.node-version`.
 
 **3. Let Render reach the database.** In the service's **Connect** menu, under **Outbound**, copy the IP ranges, and add each one in Atlas under **Network Access**. If the first deploy stopped at `npm run db:setup` because the database refused it, choose **Manual Deploy → Deploy latest commit**.
 
 What the commands do:
 
 - The build command builds the app, installs the API and creates the database's indexes, on every deploy. `--include=dev` is needed because `NODE_ENV=production` would otherwise make npm skip Vite, which builds the app.
-- The start command resets the demo data, then starts the server. On the free plan the service sleeps after 15 minutes without visitors, and starts again on the next visit (which takes about a minute), so each visitor after a quiet spell finds the demo accounts as the table above describes. Visitors' own accounts are left alone.
+- The start command resets the demo data, then starts the server. On the free plan the service sleeps after 15 minutes without visitors, and starts again on the next visit (which takes about a minute), so each visitor after a quiet spell finds the demo accounts as the table above describes. Visitors' own accounts and listings are left alone.
+- While it wakes up, Render shows a visitor its own loading page. A page that's already open just waits, so the app says "The demo server is waking up; this can take up to a minute." when a request takes more than 5 seconds.
 
 **Separate hosts.** To serve the app from a static host instead, set `VITE_API_URL` to the API's address before `npm run build`, and `CLIENT_URL` to the app's address on the API. The sign-in cookie is `SameSite=Lax`, so the app and the API must be on the same site, for example `home4u.example.com` and `api.home4u.example.com`.
 
