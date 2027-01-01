@@ -7,17 +7,22 @@ import apiRequest, { errorMessage } from "../../lib/apiRequest";
 // the link of each uploaded photo. The Cloudinary account comes from the
 // API, which also signs each upload, so only signed-in users can upload.
 // options: the widget's own settings (folder, multiple, ...).
-function UploadWidget({ options, onUpload, label = "Upload photos", disabled = false }) {
+// onUnavailable: called if this site has photo uploads turned off.
+function UploadWidget({ options, onUpload, onUnavailable, label = "Upload photos", disabled = false }) {
   // Cloudinary's widget script is loaded once per page, on first use.
   const [loaded, setLoaded] = useState(() => Boolean(window.cloudinary));
   const [account, setAccount] = useState(null);
   const [error, setError] = useState("");
+  // Photo uploads are turned off on this site, on purpose.
+  const [off, setOff] = useState(false);
   const widgetRef = useRef(null);
   // The widget keeps the callback it was created with; this one is current.
   const onUploadRef = useRef(onUpload);
+  const onUnavailableRef = useRef(onUnavailable);
 
   useEffect(() => {
     onUploadRef.current = onUpload;
+    onUnavailableRef.current = onUnavailable;
   });
 
   useEffect(() => {
@@ -39,7 +44,16 @@ function UploadWidget({ options, onUpload, label = "Upload photos", disabled = f
     let current = true;
     apiRequest.get("/uploads/config").then(
       (res) => current && setAccount(res.data),
-      (err) => current && setError(errorMessage(err, "Photo uploads aren't available right now."))
+      (err) => {
+        if (!current) return;
+        // 503: the API has no Cloudinary account, so uploads are off on purpose.
+        if (err.response?.status === 503) {
+          setOff(true);
+          onUnavailableRef.current?.();
+        } else {
+          setError(errorMessage(err, "Photo uploads aren't available right now."));
+        }
+      }
     );
     return () => {
       current = false;
@@ -77,7 +91,7 @@ function UploadWidget({ options, onUpload, label = "Upload photos", disabled = f
     widgetRef.current.open();
   };
 
-  const settled = loaded && (account || error);
+  const settled = off || (loaded && (account || error));
   return (
     <div className="uploadWidget">
       <button
@@ -89,6 +103,7 @@ function UploadWidget({ options, onUpload, label = "Upload photos", disabled = f
         <ImagePlus size={18} />
         {settled ? label : "Loading..."}
       </button>
+      {off && <p className="note">Photo uploads are turned off on this site.</p>}
       {error && <p className="error" role="alert">{error}</p>}
     </div>
   );

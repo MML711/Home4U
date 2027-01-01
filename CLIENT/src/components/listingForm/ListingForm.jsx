@@ -4,8 +4,8 @@ import { Link } from "react-router-dom";
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
 import UploadWidget from "../uploadWidget/UploadWidget";
-import { X } from "lucide-react";
-import { errorMessage } from "../../lib/apiRequest";
+import { Check, X } from "lucide-react";
+import apiRequest, { errorMessage } from "../../lib/apiRequest";
 import { metresToMiles, milesToMetres } from "../../lib/format";
 import { thumbnail } from "../../lib/photos";
 
@@ -28,6 +28,23 @@ function ListingForm({ title, submitLabel, listing, onSubmit, cancelTo }) {
   const [images, setImages] = useState(listing?.images ?? []);
   const [error, setError] = useState("");
   const [isSending, setIsSending] = useState(false);
+  // Without photo uploads, photos are picked from the API's sample photos
+  // ({ url, description }); every listing needs at least one.
+  const [uploadsOff, setUploadsOff] = useState(false);
+  const [samples, setSamples] = useState([]);
+  const [samplesError, setSamplesError] = useState("");
+
+  useEffect(() => {
+    if (!uploadsOff) return;
+    let current = true;
+    apiRequest.get("/uploads/samples").then(
+      (res) => current && setSamples(res.data),
+      (err) => current && setSamplesError(errorMessage(err, "Couldn't load the sample photos. Please reload the page."))
+    );
+    return () => {
+      current = false;
+    };
+  }, [uploadsOff]);
 
   // Quill's editor and its "Normal" style picker have no names for screen
   // readers; give them some.
@@ -44,6 +61,9 @@ function ListingForm({ title, submitLabel, listing, onSubmit, cancelTo }) {
     setImages((prev) => (prev.length < MAX_PHOTOS ? [...prev, url] : prev));
   const removeImage = (index) =>
     setImages((prev) => prev.filter((_, i) => i !== index));
+  // A sample photo is added, or taken out again if it's already in.
+  const toggleSample = (url) =>
+    images.includes(url) ? setImages((prev) => prev.filter((image) => image !== url)) : addImage(url);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -231,8 +251,37 @@ function ListingForm({ title, submitLabel, listing, onSubmit, cancelTo }) {
             <UploadWidget
               options={{ multiple: true, maxFiles: MAX_PHOTOS, folder: "posts" }}
               onUpload={addImage}
+              onUnavailable={() => setUploadsOff(true)}
               disabled={images.length >= MAX_PHOTOS}
             />
+            {uploadsOff && (
+              <div className="samples">
+                <p id="samples-label">Pick from these sample photos instead.</p>
+                <div className="sampleGrid" role="group" aria-labelledby="samples-label">
+                  {samples.map((sample) => {
+                    const chosen = images.includes(sample.url);
+                    return (
+                      <button
+                        type="button"
+                        key={sample.url}
+                        className="sample"
+                        aria-pressed={chosen}
+                        onClick={() => toggleSample(sample.url)}
+                        disabled={!chosen && images.length >= MAX_PHOTOS}
+                      >
+                        <img {...thumbnail(sample.url, 240)} alt={sample.description} />
+                        {chosen && (
+                          <span className="chosen">
+                            <Check size={14} strokeWidth={3} />
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+                {samplesError && <p className="error" role="alert">{samplesError}</p>}
+              </div>
+            )}
           </fieldset>
           <div className="submit">
             <button className="sendButton" disabled={isSending}>

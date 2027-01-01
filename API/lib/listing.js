@@ -1,6 +1,6 @@
 import { HttpError } from "./http.js";
+import { checkPhoto } from "./photos.js";
 import {
-  checkImageUrl,
   optionalInt,
   optionalOneOf,
   optionalText,
@@ -29,7 +29,9 @@ function checkDescription(value) {
 // Checks a listing as the listing form sends it ({ postData, postDetail }),
 // new or edited, and returns only the fields a listing has, cleaned.
 // Anything else in the request (an id, an owner, a date) is ignored.
-export function checkListing({ postData, postDetail } = {}) {
+// allowedPhotos: photos accepted wherever they're from (see photos.js),
+// such as the ones a listing being edited already has.
+export function checkListing({ postData, postDetail } = {}, { allowedPhotos = [] } = {}) {
   if (!postData || typeof postData !== "object" || !postDetail || typeof postDetail !== "object") {
     throw new HttpError(400, "The listing's details are missing");
   }
@@ -53,7 +55,7 @@ export function checkListing({ postData, postDetail } = {}) {
       longitude: requireCoordinate(postData.longitude, "Longitude", 180),
       type: requireOneOf(postData.type, "Type", LISTING_TYPES),
       property: requireOneOf(postData.property, "Property", PROPERTY_TYPES),
-      images: images.map((url, i) => checkImageUrl(url, `Photo ${i + 1}`)),
+      images: images.map((url, i) => checkPhoto(url, `Photo ${i + 1}`, { allowed: allowedPhotos })),
     },
     detail: {
       desc: checkDescription(postDetail.desc),
